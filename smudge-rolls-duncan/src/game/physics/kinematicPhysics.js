@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { PHYSICS, PLAYER } from '../constants.js';
+import { getTerrainHeight } from '../world/mapLayout.js';
 
 const tempForward = new THREE.Vector3();
 const tempAxis = new THREE.Vector3();
@@ -9,7 +10,7 @@ export function createPlayerState() {
   const position = new THREE.Vector3(...PLAYER.START_POSITION);
   const heading = new THREE.Vector3(...PLAYER.START_HEADING).normalize();
   const radius = PHYSICS.START_RADIUS;
-  position.y = radius;
+  position.y = getTerrainHeight(position.x, position.z) + radius;
   return {
     position,
     previousPosition: position.clone(),
@@ -48,7 +49,7 @@ export function stepKinematicPlayer(state, input, dt) {
 
   const deltaMove = state.velocity.clone().multiplyScalar(safeDt);
   state.position.add(deltaMove);
-  state.position.y = state.radius;
+  state.position.y = getTerrainHeight(state.position.x, state.position.z) + state.radius;
 
   rollBallQuaternion(state, deltaMove);
 }
@@ -67,5 +68,5 @@ export function rollBallQuaternion(state, deltaMove) {
 
 export function applyRadiusFromVolume(state) {
   state.radius = Math.cbrt((state.volume * 3) / (4 * Math.PI));
-  state.position.y = state.radius;
+  state.position.y = getTerrainHeight(state.position.x, state.position.z) + state.radius;
 }

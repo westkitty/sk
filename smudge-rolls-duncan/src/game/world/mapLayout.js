@@ -136,3 +136,36 @@ export function resolveZoneName(x, z) {
   }
   return 'Cowichan Valley compressed route';
 }
+
+export function getTerrainHeight(x, z) {
+  // 1. Somenos Marsh Basin (North-East Waters)
+  // Marsh center is roughly X: 122, Z: -128 with radius 36
+  const marshDx = x - 122;
+  const marshDz = z - (-128);
+  const marshDist = Math.hypot(marshDx, marshDz);
+  if (marshDist < 36) {
+    // Deepest part is Y: -1.5m, smoothly sloping up at the edges
+    const t = marshDist / 36;
+    return -1.5 * (1 - t * t);
+  }
+
+  // 2. Cowichan River Bed (South Waters)
+  // River runs along the south boundary, roughly Z: 104 with width 14.
+  if (z > 92) {
+    const riverZ = 104;
+    const distToCenter = Math.abs(z - riverZ);
+    if (distToCenter < 12) {
+      const t = distToCenter / 12;
+      return -1.6 * (1 - t * t);
+    }
+  }
+
+  // 3. West Hills (Stoneridge starting slope)
+  // Stoneridge cul-de-sac is elevated up to Y: 0.85m at X = -140, sloping down to Y: 0m at X = -70.
+  if (x < -70) {
+    const t = Math.min(1, (-70 - x) / 70);
+    return 0.85 * t * t;
+  }
+
+  return 0; // Default flat valley floor
+}

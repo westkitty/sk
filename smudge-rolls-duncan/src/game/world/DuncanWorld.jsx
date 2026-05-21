@@ -1,48 +1,36 @@
 import * as THREE from 'three';
 import { COLORS } from '../constants.js';
-import { ROADS, WORLD_BOUNDS } from './mapLayout.js';
+import { ROADS } from './mapLayout.js';
+import Geography from './landmarks/Geography.jsx';
 import Townhouses from './landmarks/Townhouses.jsx';
+import CommunityCentre from './landmarks/CommunityCentre.jsx';
+import DowntownBuildings from './landmarks/DowntownBuildings.jsx';
+import TransitionCottages from './landmarks/TransitionCottages.jsx';
 import HockeyStick from './landmarks/HockeyStick.jsx';
 import TrainStation from './landmarks/TrainStation.jsx';
 import DuncanGarage from './landmarks/DuncanGarage.jsx';
 import TotemPoles from './landmarks/TotemPoles.jsx';
 import Trees from './landmarks/Trees.jsx';
-import MountainBackdrop from './landmarks/MountainBackdrop.jsx';
 import { makeTerrainTexture } from './proceduralTextures.js';
 
 const roadMaterial = new THREE.MeshStandardMaterial({ color: COLORS.asphalt, roughness: 0.92, map: makeTerrainTexture('asphalt') });
 const sidewalkMaterial = new THREE.MeshStandardMaterial({ color: COLORS.sidewalk, roughness: 0.86, map: makeTerrainTexture('sidewalk') });
-const grassMaterial = new THREE.MeshStandardMaterial({ color: COLORS.grass, roughness: 0.98, map: makeTerrainTexture('grass') });
-const dryGrassMaterial = new THREE.MeshStandardMaterial({ color: COLORS.dryGrass, roughness: 0.98, map: makeTerrainTexture('dryGrass') });
 const lineMaterial = new THREE.MeshStandardMaterial({ color: '#e5dfc9', roughness: 0.7 });
 
 export default function DuncanWorld() {
   return (
     <group name="duncan-north-cowichan-world">
-      <Ground />
+      <Geography />
       <RoadNetwork />
       <Townhouses />
+      <CommunityCentre />
+      <DowntownBuildings />
+      <TransitionCottages />
       <HockeyStick />
       <TrainStation />
       <DuncanGarage />
       <TotemPoles />
       <Trees />
-      <MountainBackdrop />
-    </group>
-  );
-}
-
-function Ground() {
-  const width = WORLD_BOUNDS.maxX - WORLD_BOUNDS.minX;
-  const depth = WORLD_BOUNDS.maxZ - WORLD_BOUNDS.minZ;
-  return (
-    <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[(WORLD_BOUNDS.minX + WORLD_BOUNDS.maxX) / 2, -0.02, (WORLD_BOUNDS.minZ + WORLD_BOUNDS.maxZ) / 2]} receiveShadow material={grassMaterial}>
-        <planeGeometry args={[width + 120, depth + 120, 1, 1]} />
-      </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[128, -0.015, -125]} receiveShadow material={dryGrassMaterial}>
-        <circleGeometry args={[82, 24]} />
-      </mesh>
     </group>
   );
 }
@@ -88,3 +76,4 @@ function ParkingLot({ position, size }) {
     </group>
   );
 }
+

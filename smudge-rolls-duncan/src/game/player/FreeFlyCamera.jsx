@@ -23,6 +23,9 @@ export default function FreeFlyCamera({ enabled, onExit }) {
       return;
     }
 
+    camera.position.set(-103, 7.8, 71.5);
+    camera.lookAt(-103, 0.95, 65.5);
+
     euler.setFromQuaternion(camera.quaternion, 'YXZ');
     pitchRef.current = euler.x;
     yawRef.current = euler.y;

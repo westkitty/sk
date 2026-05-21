@@ -109,6 +109,30 @@ export default function SmudgesHouse() {
           <boxGeometry args={[5, 0.02, 6]} />
         </mesh>
 
+        {/* Smudge's Cozy Bed */}
+        <group position={[-4.5, 0.25, 5.5]}>
+          {/* Wooden Bed Frame */}
+          <mesh castShadow receiveShadow material={new THREE.MeshStandardMaterial({ color: '#78350f', roughness: 0.8 })}>
+            <boxGeometry args={[2.2, 0.35, 3.2]} />
+          </mesh>
+          {/* Headboard */}
+          <mesh castShadow position={[0, 0.6, -1.5]} material={new THREE.MeshStandardMaterial({ color: '#451a03', roughness: 0.85 })}>
+            <boxGeometry args={[2.2, 0.9, 0.18]} />
+          </mesh>
+          {/* Soft Mattress */}
+          <mesh castShadow receiveShadow position={[0, 0.3, 0]} material={new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.9 })}>
+            <boxGeometry args={[2.02, 0.38, 2.92]} />
+          </mesh>
+          {/* Fluffy Pillow */}
+          <mesh castShadow position={[0, 0.54, -1.05]} material={new THREE.MeshStandardMaterial({ color: '#fef08a', roughness: 0.92 })}>
+            <boxGeometry args={[1.5, 0.18, 0.72]} />
+          </mesh>
+          {/* Folded Plaid Blanket / Quilt */}
+          <mesh castShadow receiveShadow position={[0, 0.44, 0.45]} material={new THREE.MeshStandardMaterial({ color: '#0d9488', roughness: 0.85 })}>
+            <boxGeometry args={[2.04, 0.15, 1.95]} />
+          </mesh>
+        </group>
+
         {/* Brick Fireplace & Chimney (Where Smudge Spawns!) */}
         <group position={[-7.5, 0, -2]}>
           {/* Main Chimney Column */}

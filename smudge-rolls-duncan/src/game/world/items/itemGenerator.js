@@ -1,5 +1,5 @@
 import { ITEM_DEFINITIONS } from './itemCatalog.js';
-import { LANDMARKS, MAP_SEED, WORLD_BOUNDS, ZONES } from '../mapLayout.js';
+import { LANDMARKS, MAP_SEED, WORLD_BOUNDS, ZONES, getTerrainHeight } from '../mapLayout.js';
 
 export function createSeededRng(seed = MAP_SEED) {
   let value = seed >>> 0;
@@ -100,6 +100,34 @@ export function generateCollectibles(seed = MAP_SEED) {
     });
   });
 
+  // Add Somenos Marsh underwater/sunken collectibles (physically positioned at depth on mud floor)
+  const marshCenterX = 122;
+  const marshCenterZ = -128;
+  const marshItems = [
+    { type: 'coffee_cup', pos: [-12, 4], name: 'Lost Coffee Cup' },
+    { type: 'toy_block', pos: [5, 12], name: 'Sunken Toy Block' },
+    { type: 'coffee_cup', pos: [-2, -12], name: 'Muddy Cup' },
+    { type: 'garden_pot', pos: [14, -6], name: 'Sunken Garden Pot' },
+    { type: 'driveway_gravel', pos: [-6, 18], name: 'Smooth River Pebble' },
+    { type: 'pinecone', pos: [10, -18], name: 'Waterlogged Pinecone' },
+    { type: 'tiny_road_cone', pos: [-15, -10], name: 'Silt-Covered Cone' },
+    { type: 'garry_oak_leaf', pos: [8, 8], name: 'Decaying Oak Leaf' },
+    { type: 'coffee_cup', pos: [0, 0], name: 'Lost Coffee Mug' },
+    { type: 'toy_block', pos: [-8, -4], name: 'Submerged Block' }
+  ];
+
+  marshItems.forEach((it, index) => {
+    const x = marshCenterX + it.pos[0];
+    const z = marshCenterZ + it.pos[1];
+    const y = getTerrainHeight(x, z) + 0.12; // Snaps perfectly onto muddy bottom (Y: -1.38)
+    add(it.type, {
+      id: `marsh_sunken_${index}`,
+      name: it.name,
+      position: [x, y, z],
+      rotation: [0, randomBetween(rng, 0, Math.PI * 2), 0]
+    });
+  });
+
   addStoneridgeTownhouseChunks(add, rng);
   addDowntownStoreSigns(add, rng);
   addLandmarkCollectibles(add);
@@ -115,9 +143,11 @@ function scatter(items, add, rng, zone, distribution, groundLift = 0.05) {
     for (let i = 0; i < count; i += 1) {
       const x = randomBetween(rng, cx - sx / 2, cx + sx / 2);
       const z = randomBetween(rng, cz - sz / 2, cz + sz / 2);
-      const y = groundLift + def.radius * 0.25;
+      const clampedX = clamp(x, WORLD_BOUNDS.minX, WORLD_BOUNDS.maxX);
+      const clampedZ = clamp(z, WORLD_BOUNDS.minZ, WORLD_BOUNDS.maxZ);
+      const y = getTerrainHeight(clampedX, clampedZ) + groundLift + def.radius * 0.25;
       add(type, {
-        position: [clamp(x, WORLD_BOUNDS.minX, WORLD_BOUNDS.maxX), y, clamp(z, WORLD_BOUNDS.minZ, WORLD_BOUNDS.maxZ)],
+        position: [clampedX, y, clampedZ],
         rotation: [randomBetween(rng, -0.06, 0.06), randomBetween(rng, 0, Math.PI * 2), randomBetween(rng, -0.06, 0.06)]
       });
     }
@@ -126,8 +156,11 @@ function scatter(items, add, rng, zone, distribution, groundLift = 0.05) {
 
 function addStoneridgeTownhouseChunks(add, rng) {
   for (let i = 0; i < 16; i += 1) {
+    const x = -135 + (i % 8) * 8.2 + randomBetween(rng, -1.5, 1.5);
+    const z = 72 + Math.floor(i / 8) * -34 + randomBetween(rng, -2, 2);
+    const y = getTerrainHeight(x, z) + 0.62;
     add('townhouse_chunk', {
-      position: [-135 + (i % 8) * 8.2 + randomBetween(rng, -1.5, 1.5), 0.62, 72 + Math.floor(i / 8) * -34 + randomBetween(rng, -2, 2)],
+      position: [x, y, z],
       rotation: [0, i % 2 === 0 ? 0 : Math.PI, 0],
       scale: [1.0 + rng() * 0.35, 0.85 + rng() * 0.3, 0.9 + rng() * 0.25]
     });

@@ -158,5 +158,12 @@ Append-only project ledger. Do not rewrite prior entries.
 - Ran production build `npm run build` and verified it compiles perfectly in 1.81 seconds with zero warnings or errors.
 - Verified background Vite dev server successfully processes live changes and performs Hot Module Replacement (HMR).
 
+## 2026-05-21 - Phase 3 Execution: 3D Geography, Cozy Bed Start, Dev Mode Alignment & Sunken Marsh Collectibles
 
-
+- Mounted the custom, low-poly 3D `Geography.jsx` (valley floor, Mount Prevost & Mount Tzouhalem peaks, sloped gravel Cowichan River channel, and Somenos Marsh basin) inside `DuncanWorld.jsx`.
+- Replaced the old, flat `Ground` and `MountainBackdrop` meshes with the new 3D geography.
+- Mounted the newly designed, stylized building components (`CommunityCentre.jsx`, `DowntownBuildings.jsx`, and `TransitionCottages.jsx`) in their exact thematic coordinates inside `DuncanWorld.jsx` in the correct layered rendering order.
+- Set the main starting spawn point in `constants.js` (`PLAYER.START_POSITION`) to Smudge's bed mattress at coordinates `[-103, 0.95, 65.5]`, placing Smudge and the Katamari resting perfectly on the bed at level start.
+- Snapped the Developer Mode camera (`FreeFlyCamera.jsx`) to `[-103, 7.8, 71.5]` looking down at `[-103, 0.95, 65.5]` to ensure immediate alignment right over the bedroom interior when entering Dev Mode.
+- Created actual collectible items (cups, toy blocks, river pebbles, waterlogged pinecones, decaying oak leaves, and silt-covered cones) on the muddy floor of Somenos Marsh (`Y: -1.38`). The Katamari can seamlessly roll down into the `Y: -1.5` deep basin and catch these submerged items underwater.
+- Successfully verified the entire code compiles cleanly, running `npm run build` with zero errors or warnings.
