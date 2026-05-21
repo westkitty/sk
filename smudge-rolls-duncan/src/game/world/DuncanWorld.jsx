@@ -16,6 +16,7 @@ import EvansPark from './landmarks/EvansPark.jsx';
 import DuncanSportsplex from './landmarks/DuncanSportsplex.jsx';
 import McAdamPark from './landmarks/McAdamPark.jsx';
 import RailwayPark from './landmarks/RailwayPark.jsx';
+import EnvironmentalDetails from './landmarks/EnvironmentalDetails.jsx';
 import { makeTerrainTexture } from './proceduralTextures.js';
 
 const roadMaterial = new THREE.MeshStandardMaterial({ color: COLORS.asphalt, roughness: 0.92, map: makeTerrainTexture('asphalt') });
@@ -42,6 +43,7 @@ export default function DuncanWorld() {
       <DuncanSportsplex />
       <McAdamPark />
       <RailwayPark />
+      <EnvironmentalDetails />
     </group>
   );
 }
@@ -99,4 +101,3 @@ function ParkingLot({ position, size }) {
     </group>
   );
 }
-

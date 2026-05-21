@@ -200,3 +200,39 @@ Append-only project ledger. Do not rewrite prior entries.
 - The plan explicitly rejects a day/night cycle and instead uses local state changes from route completion, market clearing, archive mode, resonance pulses, size tiers, and quest progression.
 - Protected cultural anchors are documented as non-collectible, non-destructible, non-obstacle, non-power-up, and non-loot-container landmarks used only for respectful orientation or reveal behavior.
 - Replaced the stale root Vite README with project-specific run/build/planning guidance and updated `smudge-rolls-duncan/PROJECT_HANDOFF.md` so suggested next work points to the rebuilt implementation plan.
+
+## 2026-05-21 - Satellite Reference Detail Pass: Station Street Placemaking Cluster
+
+- Added `EnvironmentalDetails.jsx` and mounted it in `DuncanWorld.jsx` as a dedicated world-detail layer for satellite/reference-inspired geometry.
+- Filled the existing Station Street / downtown area with public-space detail drawn from Duncan Station Street placemaking references: brick crosswalk strips, pavement mural marks, nature play boulders and water feature, public washroom, covered stage, food pods, bulletin board, covered bike parking, bike staples, bollards, waste/recycling bins, streetlights, rain swale, and street trees.
+- This pass adapts the existing downtown section rather than replacing its road/facade layout.
+
+## 2026-05-21 - Satellite Reference Detail Pass: Train Station Tourist Hub Cluster
+
+- Added detail around the existing E&N Duncan Train Station / Cowichan Valley Museum area inside `EnvironmentalDetails.jsx`.
+- New station-hub geometry includes a platform arch, totem-tour map stands, tourist information kiosk, suitcase stacks, platform lanterns, rail signs, and garden path spurs.
+- Rationale: reference material identifies the station as the museum/tourist information and totem-walk starting point, so the game station now reads as a civic hub instead of only a building beside tracks.
+
+## 2026-05-21 - Satellite Reference Detail Pass: Sportsplex Cluster
+
+- Added Sportsplex satellite-fill detail inside `EnvironmentalDetails.jsx` around the existing running-track landmark.
+- New geometry includes two striped parking lots, a lacrosse box, visible fitness-path rings, playground pocket, outdoor fitness stations, and field light towers.
+- Rationale: CVRD reference material describes the Sportsplex as a larger multi-use facility with track, cushioned path, fitness equipment, fields, lacrosse box, lighting, parking, playground, and nature walk; this makes the in-game Sportsplex read less like a lone oval.
+
+## 2026-05-21 - Satellite Reference Detail Pass: River and Forest Edge Cluster
+
+- Added McAdam/Cowichan River edge detail and a compressed BC Forest Discovery Centre side-diorama inside `EnvironmentalDetails.jsx`.
+- New river detail includes drift logs, trail signs, dog-park style gate, and a gravel trail spur near the existing McAdam Park route.
+- New forest-discovery detail includes a miniature rail loop, small train, log deck, forestry-machine silhouette, and trailhead board to echo the area's open-air forestry museum and railway identity without adding a separate level.
+
+## 2026-05-21 - Satellite Reference Detail Pass: Somenos Marsh Habitat Cluster
+
+- Added Somenos Marsh habitat detail inside `EnvironmentalDetails.jsx` around the existing lowered marsh basin.
+- New geometry includes two boardwalk runs, reed patches, marsh birds, and an observation blind.
+- Rationale: the game already supported rolling into the marsh basin and collecting sunken items; this pass gives the wetland visible habitat structure and readable edges.
+
+## 2026-05-21 - Next Moves After Satellite Reference Detail Pass
+
+- Next implementation moves should turn the new environmental detail into intentional gameplay lanes, starting with the Yellow Footprint Trail through downtown, then Farmers' Market density and Station archive-mode transformation.
+- Keep the new `EnvironmentalDetails.jsx` layer as visual/place scaffolding unless a later mechanic needs a prop to become collectible, movable, or stateful.
+- Before adding more broad world detail, run a visual pass through Developer Mode to check sightlines, prop density, and collision readability around downtown, the station, Sportsplex, McAdam/River edge, and Somenos Marsh.
