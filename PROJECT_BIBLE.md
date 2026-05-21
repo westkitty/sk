@@ -50,3 +50,11 @@ Append-only project ledger. Do not rewrite prior entries.
 - Amending a commit changes its hash, so the previous hash entries are historical pre-amend markers, not immutable final identifiers.
 - Final commit identity for any handoff must be verified with `git log -1 --oneline` after amendments stop.
 - Next step: push branch `main` to `origin`.
+
+## 2026-05-21 - Initial Push Completed
+
+- Pushed branch `main` to `origin` at `https://github.com/westkitty/S-mores-Katamari.git`.
+- Push output reported: `[new branch] main -> main`.
+- Local branch `main` is now tracking `origin/main`.
+- Pre-push game-build commit was `9358ad4 Initial S'mores Katamari game build`.
+- This entry records the completed remote publication step and will be committed as an additive Bible follow-up.
