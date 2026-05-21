@@ -14,6 +14,7 @@ import { collectNearbyItems } from './physics/collectionSystem.js';
 import Katamari from './player/Katamari.jsx';
 import Smudge from './player/Smudge.jsx';
 import CameraRig from './player/cameraRig.js';
+import FreeFlyCamera from './player/FreeFlyCamera.jsx';
 import { getMoveVector, useKeyboardInput } from './player/controls.js';
 import { AudioEngine, SOUNDTRACK } from './audio/audioEngine.js';
 
@@ -29,6 +30,7 @@ export default function Game() {
   const [hud, setHud] = useState(() => makeHud(playerRef.current, generatedItems.length));
   const [screen, setScreen] = useState('title');
   const [options, setOptions] = useState({ touchControls: false, muted: false, musicVolume: 0.34, effectsVolume: 1 });
+  const [devMode, setDevMode] = useState(false);
 
   useEffect(() => {
     spatialHashRef.current.build(itemsRef.current);
@@ -41,10 +43,22 @@ export default function Game() {
   }, [options]);
 
   const updateOptions = (next) => setOptions((current) => ({ ...current, ...next }));
+  const clearPlayerInput = () => {
+    Object.assign(inputRef.current, { forward: false, backward: false, left: false, right: false, touchX: 0, touchZ: 0 });
+  };
   const startGame = () => {
     inputRef.current.audioUnlocked = true;
     audioRef.current?.ensure();
     setScreen('playing');
+  };
+  const enterDevMode = () => {
+    clearPlayerInput();
+    setDevMode(true);
+    setScreen('playing');
+  };
+  const exitDevMode = () => {
+    clearPlayerInput();
+    setDevMode(false);
   };
 
   return (
@@ -66,10 +80,13 @@ export default function Game() {
                 version={version}
                 setVersion={setVersion}
                 setHud={setHud}
+                devMode={devMode}
+                onExitDevMode={exitDevMode}
               />
             </Canvas>
           </div>
-          <TouchControls inputRef={inputRef} enabled={options.touchControls} />
+          <TouchControls inputRef={inputRef} enabled={options.touchControls && !devMode} />
+          {devMode && <div className="dev-mode-indicator">DEV MODE</div>}
         </>
       )}
       {screen !== 'playing' && (
@@ -81,6 +98,7 @@ export default function Game() {
           onOpenOptions={() => setScreen('options')}
           onCloseOptions={() => setScreen('title')}
           onOptionsChange={updateOptions}
+          onDevMode={enterDevMode}
         />
       )}
       {hud.victory && (
@@ -93,11 +111,15 @@ export default function Game() {
   );
 }
 
-function GameScene({ playerRef, itemsRef, spatialHashRef, inputRef, audioRef, version, setVersion, setHud }) {
+function GameScene({ playerRef, itemsRef, spatialHashRef, inputRef, audioRef, version, setVersion, setHud, devMode, onExitDevMode }) {
   const hudTimerRef = useRef(0);
 
   useFrame((state, dt) => {
     const player = playerRef.current;
+    if (devMode) {
+      if (inputRef.current.audioUnlocked && audioRef.current) audioRef.current.ensure();
+      return;
+    }
     const input = getMoveVector(inputRef.current);
     stepKinematicPlayer(player, input, dt);
     constrainToWorld(player);
@@ -141,7 +163,8 @@ function GameScene({ playerRef, itemsRef, spatialHashRef, inputRef, audioRef, ve
       <CollectibleInstances itemsRef={itemsRef} version={version} />
       <Katamari playerRef={playerRef} itemsRef={itemsRef} version={version} />
       <Smudge playerRef={playerRef} />
-      <CameraRig playerRef={playerRef} />
+      <CameraRig playerRef={playerRef} enabled={!devMode} />
+      <FreeFlyCamera enabled={devMode} onExit={onExitDevMode} />
     </>
   );
 }

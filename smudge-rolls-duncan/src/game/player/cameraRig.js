@@ -8,10 +8,11 @@ const back = new THREE.Vector3();
 const up = new THREE.Vector3(0, 1, 0);
 const lookAt = new THREE.Vector3();
 
-export default function CameraRig({ playerRef }) {
+export default function CameraRig({ playerRef, enabled = true }) {
   const { camera } = useThree();
 
   useFrame((_, dt) => {
+    if (!enabled) return;
     const player = playerRef.current;
     if (!player) return;
 
