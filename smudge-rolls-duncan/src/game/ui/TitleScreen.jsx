@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
+import { createClickWindowCounter } from '../devMode/devModeTrigger.js';
 
-export default function TitleScreen({ mode, options, onStart, onOpenOptions, onCloseOptions, onOptionsChange }) {
+const devTrigger = createClickWindowCounter({ requiredClicks: 5, windowMs: 3000 });
+
+export default function TitleScreen({ mode, options, onStart, onOpenOptions, onCloseOptions, onOptionsChange, onDevMode }) {
   const [launching, setLaunching] = useState(false);
 
   useEffect(() => {
@@ -24,9 +27,22 @@ export default function TitleScreen({ mode, options, onStart, onOpenOptions, onC
     window.setTimeout(onStart, 780);
   };
 
+  const handleDevStarClick = (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (devTrigger.recordClick()) onDevMode?.();
+  };
+
   return (
     <div className={`title-screen ${launching ? 'is-launching' : ''}`}>
       <img className="title-art" src="/assets/title/smores-title-card.png" alt="S'mores Katamari title art" />
+      <button
+        className="dev-star-trigger"
+        type="button"
+        tabIndex={-1}
+        aria-hidden="true"
+        onClick={handleDevStarClick}
+      />
       <Sparkles />
       <div className="title-menu" aria-label="Main menu">
         <button className="menu-button primary" type="button" onClick={beginStart}>Adventure</button>
