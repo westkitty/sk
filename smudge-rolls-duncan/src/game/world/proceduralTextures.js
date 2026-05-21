@@ -12,15 +12,30 @@ export function makeTerrainTexture(kind) {
 
   if (kind === 'asphalt') drawAsphalt(ctx, size);
   else if (kind === 'sidewalk') drawSidewalk(ctx, size);
+  else if (kind === 'gravel') drawGravel(ctx, size);
   else drawGrass(ctx, size, kind === 'dryGrass');
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.wrapS = THREE.RepeatWrapping;
   texture.wrapT = THREE.RepeatWrapping;
-  texture.repeat.set(kind === 'asphalt' ? 18 : 26, kind === 'asphalt' ? 18 : 26);
+  texture.repeat.set(kind === 'asphalt' ? 18 : kind === 'gravel' ? 22 : 26, kind === 'asphalt' ? 18 : kind === 'gravel' ? 22 : 26);
   texture.colorSpace = THREE.SRGBColorSpace;
   textureCache.set(kind, texture);
   return texture;
+}
+
+function drawGravel(ctx, size) {
+  ctx.fillStyle = '#baa38a'; // sandy/pebbly base color
+  ctx.fillRect(0, 0, size, size);
+  for (let i = 0; i < 2000; i += 1) {
+    const r = 110 + Math.floor(Math.random() * 80);
+    const g = 100 + Math.floor(Math.random() * 70);
+    const b = 90 + Math.floor(Math.random() * 60);
+    ctx.fillStyle = `rgb(${r},${g},${b})`;
+    ctx.globalAlpha = 0.48;
+    ctx.fillRect(Math.random() * size, Math.random() * size, 1 + Math.random() * 3, 1 + Math.random() * 3);
+  }
+  ctx.globalAlpha = 1;
 }
 
 function drawGrass(ctx, size, dry = false) {

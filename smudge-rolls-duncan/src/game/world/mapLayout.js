@@ -75,6 +75,26 @@ export const ZONES = {
     name: 'Cowichan River Channel',
     center: [0, 0, 104],
     size: [340, 24]
+  },
+  somenosFields: {
+    name: 'École Mount Prevost & Evans Park',
+    center: [0, 0, -118],
+    size: [140, 52]
+  },
+  sportsplex: {
+    name: 'Duncan Sportsplex Athletic Track',
+    center: [114, 0, -25],
+    size: [84, 52]
+  },
+  mcAdamPark: {
+    name: 'McAdam Park & River Trails',
+    center: [0, 0, 84],
+    size: [160, 28]
+  },
+  railwayPark: {
+    name: 'Charles Hoey Railway Park',
+    center: [-36, 0, -32],
+    size: [54, 30]
   }
 };
 
@@ -85,7 +105,16 @@ export const ROADS = [
   { id: 'canada_avenue', x: -24, z: -58, width: 11, length: 118, rotation: 0, name: 'Canada Avenue analogue' },
   { id: 'station_street', x: 9, z: -54, width: 10, length: 112, rotation: Math.PI / 2, name: 'Station Street analogue' },
   { id: 'duncan_street', x: 24, z: -80, width: 10, length: 92, rotation: 0, name: 'Duncan Street analogue' },
-  { id: 'james_street', x: 84, z: -42, width: 12, length: 84, rotation: Math.PI / 2, name: 'James Street analogue' }
+  { id: 'james_street', x: 84, z: -42, width: 12, length: 84, rotation: Math.PI / 2, name: 'James Street analogue' },
+  { id: 'skinner_road', x: -86, z: 31, width: 8, length: 64, rotation: Math.PI / 4, name: 'Skinner Road descent' },
+  { id: 'cvt_west', x: -128, z: 28, width: 5, length: 94, rotation: 0, isGravel: true, name: 'Cowichan Valley Trail (Gravel)' },
+  { id: 'cvt_north', x: -64, z: -88, width: 5, length: 134, rotation: Math.PI / 2, isGravel: true, name: 'Cowichan Valley Trail (Gravel)' },
+  { id: 'somenos_road', x: 48, z: -116, width: 9, length: 68, rotation: 0, name: 'Somenos Road' },
+  { id: 'sherman_road', x: -8, z: -116, width: 9, length: 104, rotation: Math.PI / 2, name: 'Sherman Road' },
+  { id: 'craig_street', x: -6, z: -76, width: 9, length: 78, rotation: 0, name: 'Craig Street' },
+  { id: 'highway_1', x: 62, z: -88, width: 13, length: 88, rotation: 0, name: 'Trans-Canada Highway' },
+  { id: 'sportsplex_access', x: 104, z: -48, width: 8, length: 34, rotation: 0, name: 'Sportsplex Access Road' },
+  { id: 'mcadam_trail', x: 0, z: 86, width: 6, length: 180, rotation: Math.PI / 2, isGravel: true, name: 'McAdam River Trail (Gravel)' }
 ];
 
 export const LANDMARKS = {
@@ -133,7 +162,11 @@ export const TREE_BANDS = [
   { type: 'garryOak', count: 72, zone: 'transition' },
   { type: 'garryOak', count: 42, zone: 'downtown' },
   { type: 'douglasFir', count: 52, zone: 'communityCentre' },
-  { type: 'arbutus', count: 24, zone: 'transition' }
+  { type: 'arbutus', count: 24, zone: 'transition' },
+  { type: 'douglasFir', count: 32, zone: 'somenosFields' },
+  { type: 'garryOak', count: 24, zone: 'mcAdamPark' },
+  { type: 'arbutus', count: 16, zone: 'sportsplex' },
+  { type: 'garryOak', count: 12, zone: 'railwayPark' }
 ];
 
 export function resolveZoneName(x, z) {

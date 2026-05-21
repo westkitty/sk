@@ -178,3 +178,15 @@ Append-only project ledger. Do not rewrite prior entries.
 - Swept the procedural character rendering file `Smudge.jsx` and patched a latent geometry offset defect. The paws were locally offset in Z-space by `9.5cm` due to a historical copy-paste mistake, causing them to float completely detached from the leg pivots. Center-aligned the paws to the legs with a premium, natural `1.2cm` forward-facing toe protrusion.
 - Confirmed unit tests in `devModeTrigger.test.js` pass successfully. Verified that production bundles build flawlessly via `npm run build` in 1.87 seconds with zero warnings or errors.
 
+## 2026-05-21 - Phase 5 & 6: World Data Expansion & Landmark Districts Completed
+
+- Expanded the procedural game map coordinates under `ZONES` in `mapLayout.js` by registering 4 new playable zones: École Mount Prevost & Evans Park fields (`somenosFields`), Duncan Sportsplex track (`sportsplex`), McAdam Park & River Trails (`mcAdamPark`), and Charles Hoey Railway Park (`railwayPark`).
+- Expanded the central roadway network in `mapLayout.js` with 8 new road vectors (`skinner_road`, `cvt_west`, `cvt_north`, `somenos_road`, `sherman_road`, `craig_street`, `highway_1`, `sportsplex_access`, and `mcadam_trail`).
+- Scattered 14 new custom regional items representing loop progression (school buses, goals, hurdles, driftwood, train cars, cabooses, baggage carts, etc.) within `itemGenerator.js` across the 4 newly registered geographical zones.
+- Designed and built 5 new rich, high-performance low-poly landmark components under `src/game/world/landmarks/` (`EcoleMountPrevost.jsx`, `EvansPark.jsx`, `DuncanSportsplex.jsx`, `McAdamPark.jsx`, `RailwayPark.jsx`).
+- Introduced a premium custom procedural `'gravel'` texture (`drawGravel`) in `proceduralTextures.js` to represent nature trails.
+- Refactored `RoadNetwork` in `DuncanWorld.jsx` to apply `gravelMaterial` and dynamically omit curbs/concrete sidewalks/lane stripes when rendering wilderness or river hiking trails.
+- Mounted all 5 new district landmarks inside the main game environment (`DuncanWorld.jsx`).
+- Verified starting position `[-103, 0.95, 65.5]` on Smudge's starting bed mattress and Dev Mode fly camera snap at `[-103, 7.8, 71.5]` looking down at `[-103, 0.95, 65.5]` remain perfectly aligned.
+- Successfully ran the production build (`npm run build`) which compiled cleanly in 2.05 seconds with zero compiler errors or warnings.
+

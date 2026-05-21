@@ -29,7 +29,22 @@ export const ITEM_DEFINITIONS = {
 
   landmark_hockey_puck: { name: 'World\'s Largest Hockey Puck', tier: 3, meshKey: 'hockeyPuck', radius: 0.92, volume: 2.0, color: COLORS.puckBlack, iconic: true, collectRatio: 0.86 },
   landmark_hockey_stick: { name: 'World\'s Largest Hockey Stick', tier: 3, meshKey: 'hockeyStick', radius: 6.1, volume: 82, color: COLORS.hockeyWood, iconic: true, collectRatio: 0.72 },
-  landmark_duncan_garage_sign: { name: 'Duncan Garage sign', tier: 3, meshKey: 'garageSign', radius: 2.2, volume: 8.5, color: COLORS.garageRed, iconic: true, collectRatio: 0.78 }
+  landmark_duncan_garage_sign: { name: 'Duncan Garage sign', tier: 3, meshKey: 'garageSign', radius: 2.2, volume: 8.5, color: COLORS.garageRed, iconic: true, collectRatio: 0.78 },
+
+  soccer_goal: { name: 'soccer goal', tier: 2, meshKey: 'soccerGoal', radius: 1.25, volume: 2.2, color: '#ffffff', collectRatio: 0.76 },
+  baseball_backstop: { name: 'baseball backstop', tier: 3, meshKey: 'baseballBackstop', radius: 2.6, volume: 18.0, color: '#abb5be', collectRatio: 0.72 },
+  school_bus: { name: 'parked school bus', tier: 3, meshKey: 'schoolBus', radius: 2.85, volume: 32.0, color: '#f59e0b', collectRatio: 0.7 },
+  school_desk: { name: 'school desk', tier: 1, meshKey: 'schoolDesk', radius: 0.28, volume: 0.04, color: '#d97706' },
+  lockers: { name: 'school lockers', tier: 2, meshKey: 'lockers', radius: 0.62, volume: 0.85, color: '#4b5563', collectRatio: 0.82 },
+  hurdle: { name: 'track hurdle', tier: 1, meshKey: 'hurdle', radius: 0.35, volume: 0.08, color: '#ef4444' },
+  high_jump_pad: { name: 'high jump crash pad', tier: 2, meshKey: 'highJumpPad', radius: 1.45, volume: 3.5, color: '#10b981', collectRatio: 0.8 },
+  lawnmower: { name: 'riding lawnmower', tier: 2, meshKey: 'lawnmower', radius: 0.58, volume: 0.28, color: '#22c55e', collectRatio: 0.84 },
+  driftwood: { name: 'river driftwood', tier: 2, meshKey: 'driftwood', radius: 0.85, volume: 1.2, color: '#8c6239', collectRatio: 0.8 },
+  picnic_table: { name: 'picnic table', tier: 2, meshKey: 'picnicTable', radius: 0.95, volume: 0.82, color: '#a0522d', collectRatio: 0.82 },
+  river_tube: { name: 'river inner tube', tier: 1, meshKey: 'riverTube', radius: 0.42, volume: 0.12, color: '#ef4444' },
+  railway_car: { name: 'E&N cargo railway car', tier: 3, meshKey: 'railwayCar', radius: 4.5, volume: 95.0, color: '#a62d2d', collectRatio: 0.68 },
+  baggage_cart: { name: 'station baggage cart', tier: 2, meshKey: 'baggageCart', radius: 0.72, volume: 0.38, color: '#8b5a2b', collectRatio: 0.8 },
+  caboose: { name: 'historic railway caboose', tier: 3, meshKey: 'caboose', radius: 3.8, volume: 68.0, color: '#991b1b', collectRatio: 0.7 }
 };
 
 const materialCache = new Map();
@@ -122,6 +137,48 @@ export function createGeometry(meshKey) {
       break;
     case 'garageSign':
       geometry = createGarageSignGeometry();
+      break;
+    case 'soccerGoal':
+      geometry = createSoccerGoalGeometry();
+      break;
+    case 'baseballBackstop':
+      geometry = createBaseballBackstopGeometry();
+      break;
+    case 'schoolBus':
+      geometry = createSchoolBusGeometry();
+      break;
+    case 'schoolDesk':
+      geometry = createSchoolDeskGeometry();
+      break;
+    case 'lockers':
+      geometry = createLockersGeometry();
+      break;
+    case 'hurdle':
+      geometry = createHurdleGeometry();
+      break;
+    case 'highJumpPad':
+      geometry = createHighJumpPadGeometry();
+      break;
+    case 'lawnmower':
+      geometry = createLawnmowerGeometry();
+      break;
+    case 'driftwood':
+      geometry = createDriftwoodGeometry();
+      break;
+    case 'picnicTable':
+      geometry = createPicnicTableGeometry();
+      break;
+    case 'riverTube':
+      geometry = createRiverTubeGeometry();
+      break;
+    case 'railwayCar':
+      geometry = createRailwayCarGeometry();
+      break;
+    case 'baggageCart':
+      geometry = createBaggageCartGeometry();
+      break;
+    case 'caboose':
+      geometry = createCabooseGeometry();
       break;
     default:
       geometry = new THREE.BoxGeometry(1, 1, 1);
@@ -256,6 +313,159 @@ function createGarageSignGeometry() {
     new THREE.BoxGeometry(12, 1.6, 0.32),
     translated(new THREE.BoxGeometry(11.4, 0.22, 0.38), 0, 0.52, 0.02),
     translated(new THREE.BoxGeometry(11.4, 0.22, 0.38), 0, -0.52, 0.02)
+  ]);
+}
+
+function createSoccerGoalGeometry() {
+  return mergeGeometries([
+    translated(new THREE.BoxGeometry(0.12, 1.8, 0.12), -1.2, 0, 0),
+    translated(new THREE.BoxGeometry(0.12, 1.8, 0.12), 1.2, 0, 0),
+    translated(new THREE.BoxGeometry(2.52, 0.12, 0.12), 0, 0.9, 0),
+    translated(new THREE.BoxGeometry(0.08, 0.1, 1.2), -1.2, -0.85, -0.6),
+    translated(new THREE.BoxGeometry(0.08, 0.1, 1.2), 1.2, -0.85, -0.6),
+    translated(new THREE.BoxGeometry(2.48, 0.08, 0.08), 0, -0.86, -1.2),
+    translated(new THREE.BoxGeometry(0.08, 2.1, 0.08), -1.2, 0, -0.6).rotateX(-0.5),
+    translated(new THREE.BoxGeometry(0.08, 2.1, 0.08), 1.2, 0, -0.6).rotateX(-0.5)
+  ]);
+}
+
+function createBaseballBackstopGeometry() {
+  return mergeGeometries([
+    translated(new THREE.BoxGeometry(3.5, 3.8, 0.08), 0, 1.9, 0),
+    translated(new THREE.BoxGeometry(2.2, 3.8, 0.08), -1.6, 1.9, 0.8).rotateY(0.6),
+    translated(new THREE.BoxGeometry(2.2, 3.8, 0.08), 1.6, 1.9, 0.8).rotateY(-0.6),
+    translated(new THREE.CylinderGeometry(0.08, 0.08, 4.4, 6), -1.75, 2.2, 0),
+    translated(new THREE.CylinderGeometry(0.08, 0.08, 4.4, 6), 1.75, 2.2, 0)
+  ]);
+}
+
+function createSchoolBusGeometry() {
+  return mergeGeometries([
+    translated(new THREE.BoxGeometry(2.2, 1.8, 5.2), 0, 1.1, 0),
+    translated(new THREE.BoxGeometry(1.8, 1.1, 1.3), 0, 0.65, 2.6 + 0.65),
+    translated(new THREE.CylinderGeometry(0.48, 0.48, 0.32, 10), -1.1, 0.48, 2.0).rotateZ(Math.PI / 2),
+    translated(new THREE.CylinderGeometry(0.48, 0.48, 0.32, 10), 1.1, 0.48, 2.0).rotateZ(Math.PI / 2),
+    translated(new THREE.CylinderGeometry(0.48, 0.48, 0.32, 10), -1.1, 0.48, -1.8).rotateZ(Math.PI / 2),
+    translated(new THREE.CylinderGeometry(0.48, 0.48, 0.32, 10), 1.1, 0.48, -1.8).rotateZ(Math.PI / 2)
+  ]);
+}
+
+function createSchoolDeskGeometry() {
+  return mergeGeometries([
+    translated(new THREE.BoxGeometry(0.6, 0.05, 0.5), 0, 0.68, 0),
+    translated(new THREE.BoxGeometry(0.38, 0.04, 0.38), 0, 0.4, -0.42),
+    translated(new THREE.BoxGeometry(0.38, 0.35, 0.04), 0, 0.58, -0.6),
+    translated(new THREE.BoxGeometry(0.04, 0.68, 0.04), -0.26, 0.34, 0.22),
+    translated(new THREE.BoxGeometry(0.04, 0.68, 0.04), 0.26, 0.34, 0.22),
+    translated(new THREE.BoxGeometry(0.04, 0.68, 0.04), -0.26, 0.34, -0.22),
+    translated(new THREE.BoxGeometry(0.04, 0.68, 0.04), 0.26, 0.34, -0.22)
+  ]);
+}
+
+function createLockersGeometry() {
+  return mergeGeometries([
+    translated(new THREE.BoxGeometry(1.6, 2.0, 0.54), 0, 1.0, 0),
+    translated(new THREE.BoxGeometry(1.4, 0.08, 0.04), 0, 1.8, 0.28),
+    translated(new THREE.BoxGeometry(1.4, 0.08, 0.04), 0, 0.2, 0.28)
+  ]);
+}
+
+function createHurdleGeometry() {
+  return mergeGeometries([
+    translated(new THREE.BoxGeometry(1.15, 0.1, 0.05), 0, 0.72, 0),
+    translated(new THREE.BoxGeometry(0.05, 0.72, 0.05), -0.55, 0.36, 0),
+    translated(new THREE.BoxGeometry(0.05, 0.72, 0.05), 0.55, 0.36, 0),
+    translated(new THREE.BoxGeometry(0.05, 0.04, 0.52), -0.55, 0.02, 0),
+    translated(new THREE.BoxGeometry(0.05, 0.04, 0.52), 0.55, 0.02, 0)
+  ]);
+}
+
+function createHighJumpPadGeometry() {
+  return mergeGeometries([
+    translated(new THREE.BoxGeometry(2.8, 0.52, 1.8), 0, 0.26, 0),
+    translated(new THREE.CylinderGeometry(0.04, 0.04, 1.45, 6), -1.5, 0.72, 0),
+    translated(new THREE.CylinderGeometry(0.04, 0.04, 1.45, 6), 1.5, 0.72, 0),
+    translated(new THREE.CylinderGeometry(0.02, 0.02, 3.12, 6), 0, 1.25, 0).rotateY(Math.PI / 2)
+  ]);
+}
+
+function createLawnmowerGeometry() {
+  return mergeGeometries([
+    translated(new THREE.BoxGeometry(0.85, 0.28, 1.25), 0, 0.2, 0),
+    translated(new THREE.BoxGeometry(0.55, 0.38, 0.62), 0, 0.48, 0.25),
+    translated(new THREE.BoxGeometry(0.48, 0.35, 0.1), 0, 0.62, -0.32),
+    translated(new THREE.BoxGeometry(0.04, 0.45, 0.04), 0, 0.52, 0.12).rotateX(0.2),
+    translated(new THREE.CylinderGeometry(0.18, 0.18, 0.16, 8), -0.44, 0.18, 0.42).rotateZ(Math.PI / 2),
+    translated(new THREE.CylinderGeometry(0.18, 0.18, 0.16, 8), 0.44, 0.18, 0.42).rotateZ(Math.PI / 2),
+    translated(new THREE.CylinderGeometry(0.24, 0.24, 0.18, 8), -0.44, 0.24, -0.42).rotateZ(Math.PI / 2),
+    translated(new THREE.CylinderGeometry(0.24, 0.24, 0.18, 8), 0.44, 0.24, -0.42).rotateZ(Math.PI / 2)
+  ]);
+}
+
+function createDriftwoodGeometry() {
+  return mergeGeometries([
+    translated(new THREE.CylinderGeometry(0.3, 0.38, 1.85, 6), 0, 0.25, 0).rotateZ(0.22),
+    translated(new THREE.CylinderGeometry(0.14, 0.18, 1.1, 6), 0.45, 0.68, -0.22).rotateX(-0.5).rotateZ(-0.4),
+    translated(new THREE.BoxGeometry(0.44, 0.22, 0.62), -0.65, 0.08, 0.3),
+    translated(new THREE.BoxGeometry(0.38, 0.18, 0.72), 0.65, 0.08, -0.3)
+  ]);
+}
+
+function createPicnicTableGeometry() {
+  return mergeGeometries([
+    translated(new THREE.BoxGeometry(1.8, 0.06, 0.85), 0, 0.76, 0),
+    translated(new THREE.BoxGeometry(1.8, 0.05, 0.28), 0, 0.45, -0.65),
+    translated(new THREE.BoxGeometry(1.8, 0.05, 0.28), 0, 0.45, 0.65),
+    translated(new THREE.BoxGeometry(0.08, 0.84, 0.08), -0.7, 0.38, 0.32).rotateX(0.4),
+    translated(new THREE.BoxGeometry(0.08, 0.84, 0.08), -0.7, 0.38, -0.32).rotateX(-0.4),
+    translated(new THREE.BoxGeometry(0.08, 0.84, 0.08), 0.7, 0.38, 0.32).rotateX(0.4),
+    translated(new THREE.BoxGeometry(0.08, 0.84, 0.08), 0.7, 0.38, -0.32).rotateX(-0.4)
+  ]);
+}
+
+function createRiverTubeGeometry() {
+  return new THREE.TorusGeometry(0.38, 0.12, 8, 16);
+}
+
+function createRailwayCarGeometry() {
+  return mergeGeometries([
+    translated(new THREE.BoxGeometry(2.35, 0.22, 6.8), 0, 0.45, 0),
+    translated(new THREE.BoxGeometry(2.35, 1.45, 6.6), 0, 1.25, 0),
+    translated(new THREE.BoxGeometry(2.45, 0.12, 6.8), 0, 2.0, 0),
+    translated(new THREE.BoxGeometry(0.08, 1.15, 1.8), 1.2, 1.2, 0),
+    translated(new THREE.CylinderGeometry(0.38, 0.38, 0.16, 10), -0.92, 0.38, 2.2).rotateZ(Math.PI / 2),
+    translated(new THREE.CylinderGeometry(0.38, 0.38, 0.16, 10), 0.92, 0.38, 2.2).rotateZ(Math.PI / 2),
+    translated(new THREE.CylinderGeometry(0.38, 0.38, 0.16, 10), -0.92, 0.38, -2.2).rotateZ(Math.PI / 2),
+    translated(new THREE.CylinderGeometry(0.38, 0.38, 0.16, 10), 0.92, 0.38, -2.2).rotateZ(Math.PI / 2)
+  ]);
+}
+
+function createBaggageCartGeometry() {
+  return mergeGeometries([
+    translated(new THREE.BoxGeometry(0.9, 0.1, 1.45), 0, 0.32, 0),
+    translated(new THREE.BoxGeometry(0.85, 0.85, 0.05), 0, 0.72, 0.7),
+    translated(new THREE.BoxGeometry(0.85, 0.85, 0.05), 0, 0.72, -0.7),
+    translated(new THREE.BoxGeometry(0.85, 0.05, 0.05), 0, 1.1, 0.72),
+    translated(new THREE.CylinderGeometry(0.18, 0.18, 0.08, 8), -0.38, 0.18, 0.45).rotateZ(Math.PI / 2),
+    translated(new THREE.CylinderGeometry(0.18, 0.18, 0.08, 8), 0.38, 0.18, 0.45).rotateZ(Math.PI / 2),
+    translated(new THREE.CylinderGeometry(0.18, 0.18, 0.08, 8), -0.38, 0.18, -0.45).rotateZ(Math.PI / 2),
+    translated(new THREE.CylinderGeometry(0.18, 0.18, 0.08, 8), 0.38, 0.18, -0.45).rotateZ(Math.PI / 2)
+  ]);
+}
+
+function createCabooseGeometry() {
+  return mergeGeometries([
+    translated(new THREE.BoxGeometry(2.35, 0.24, 6.2), 0, 0.45, 0),
+    translated(new THREE.BoxGeometry(2.32, 1.5, 5.2), 0, 1.3, 0),
+    translated(new THREE.BoxGeometry(1.85, 0.52, 1.45), 0, 2.25, -0.3),
+    translated(new THREE.BoxGeometry(2.32, 0.05, 0.55), 0, 0.48, 2.8),
+    translated(new THREE.BoxGeometry(2.32, 0.05, 0.55), 0, 0.48, -2.8),
+    translated(new THREE.BoxGeometry(0.04, 1.4, 0.34), -0.92, 1.1, 2.9),
+    translated(new THREE.BoxGeometry(0.04, 1.4, 0.34), -0.92, 1.1, -2.9),
+    translated(new THREE.CylinderGeometry(0.38, 0.38, 0.16, 10), -0.92, 0.38, 1.8).rotateZ(Math.PI / 2),
+    translated(new THREE.CylinderGeometry(0.38, 0.38, 0.16, 10), 0.92, 0.38, 1.8).rotateZ(Math.PI / 2),
+    translated(new THREE.CylinderGeometry(0.38, 0.38, 0.16, 10), -0.92, 0.38, -1.8).rotateZ(Math.PI / 2),
+    translated(new THREE.CylinderGeometry(0.38, 0.38, 0.16, 10), 0.92, 0.38, -1.8).rotateZ(Math.PI / 2)
   ]);
 }
 

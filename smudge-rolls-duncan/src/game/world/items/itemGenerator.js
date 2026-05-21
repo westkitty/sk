@@ -63,6 +63,25 @@ export function generateCollectibles(seed = MAP_SEED) {
     ['road_sign', 10], ['station_roof_section', 8], ['store_sign', 8]
   ], 0.06);
 
+  scatter(items, add, rng, ZONES.somenosFields, [
+    ['garry_oak_leaf', 40], ['school_desk', 14], ['lockers', 8], ['bicycle', 8],
+    ['soccer_goal', 6], ['baseball_backstop', 2], ['school_bus', 4]
+  ], 0.06);
+
+  scatter(items, add, rng, ZONES.sportsplex, [
+    ['coffee_cup', 18], ['hurdle', 22], ['lawnmower', 4], ['high_jump_pad', 4],
+    ['parked_car', 6]
+  ], 0.06);
+
+  scatter(items, add, rng, ZONES.mcAdamPark, [
+    ['river_tube', 16], ['driveway_gravel', 36], ['driftwood', 14],
+    ['picnic_table', 12], ['bench', 12]
+  ], 0.06);
+
+  scatter(items, add, rng, ZONES.railwayPark, [
+    ['coffee_cup', 14], ['baggage_cart', 6], ['caboose', 1], ['railway_car', 2]
+  ], 0.06);
+
   // Add specific small items inside Smudge's starting house interior
   const houseOrigin = [-98.5, 0, 60];
   const interiorItems = [
