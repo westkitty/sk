@@ -17,5 +17,6 @@ find "$src_root" -type f -print0 | while IFS= read -r -d '' src; do
   rel="${src#$src_root/}"
   dest="$dest_root/$rel"
   mkdir -p "$(dirname "$dest")"
-  dd if="$src" of="$dest" bs=1048576 status=none
+  rm -f "$dest"
+  ln "$src" "$dest"
 done

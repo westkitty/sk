@@ -12,6 +12,12 @@ Most assets are procedural code assets: Three.js primitives, generated merged ge
 |---|---|---|---|---|
 | Smudge character reference sheet | Uploaded by user in chat | User-provided reference; no public redistribution license claimed by this project | `public/assets/reference/smudge-reference-sheet.jpg` | Not rendered in gameplay; used as character art reference |
 
+## User-provided title asset
+
+| Asset | Source | License status | Local path | Runtime use |
+|---|---|---|---|---|
+| S'mores Katamari title card | User-provided title-card image placed in the project folder | User-provided; no public redistribution license claimed by this project | `public/assets/title/smores-title-card.png` | Yes; rendered as the full-screen title/menu background |
+
 ## Generated audio assets
 
 Generated locally by `scripts/generate_audio_assets.py`. These are original procedural waveforms created for this project.
@@ -54,6 +60,8 @@ Copied from the sibling `game soundtracks/` folder into the Vite public asset tr
 |---|---|---|---|
 | Smudge cat model | Procedural primitives based on user reference image | Project-generated | `src/game/player/Smudge.jsx` |
 | Katamari ball | Procedural sphere and torus seams | Project-generated | `src/game/player/Katamari.jsx` |
+| Terrain/road/sidewalk textures | Procedural CanvasTexture generation | Project-generated | `src/game/world/proceduralTextures.js` |
+| Moving traffic cars | Procedural car geometry animated on local routes | Project-generated | `src/game/world/MovingTraffic.jsx` |
 | Collectible objects | Procedural primitives and merged Three.js geometries | Project-generated | `src/game/world/items/itemCatalog.js` |
 | 500+ collectible placements | Seeded local generation | Project-generated | `src/game/world/items/itemGenerator.js` |
 | Townhouses | Procedural primitive architecture | Project-generated | `src/game/world/landmarks/Townhouses.jsx` |

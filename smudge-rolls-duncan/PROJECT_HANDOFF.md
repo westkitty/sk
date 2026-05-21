@@ -25,8 +25,12 @@ npm run preview -- --port 4173
 - `src/main.jsx`: React root setup.
 - `src/App.jsx`: mounts the game.
 - `src/game/Game.jsx`: top-level game shell, Canvas, mutable game refs, frame loop, HUD state updates, collection triggers, world bounds, audio events.
+- `src/game/ui/TitleScreen.jsx`: full-screen title/menu layer using the local title-card asset. Adventure starts the level with Enter/click, Collection is present but disabled, Options exposes touch and audio settings, and Extras is intentionally omitted.
+- `src/game/ui/TouchControls.jsx`: optional touch joystick enabled from Options.
+- `src/game/world/MovingTraffic.jsx`: simple moving car routes; cars can be collected when the Katamari reaches the parked-car collection threshold.
+- `src/game/world/proceduralTextures.js`: generated grass, dry grass, asphalt, and sidewalk textures for local offline runtime depth.
 - `vite.config.js`: Vite build config. Public asset copying is disabled here because the iCloud Drive checkout stalled during Vite's built-in public copy.
-- `scripts/copy_public_assets.sh`: post-build public asset copy using per-file reads/writes, including the local MP3 soundtrack files.
+- `scripts/copy_public_assets.sh`: post-build public asset linking into `dist/`. It uses hard links to avoid iCloud/quarantine stalls on large local media files.
 
 ### Physics
 
@@ -79,6 +83,7 @@ npm run preview -- --port 4173
 - `src/game/audio/audioEngine.js`
   - Runtime WebAudio synthesis for collect pop, larger thunk, ambient wind, and occasional Smudge chirp.
   - Local MP3 soundtrack playlist startup after the first movement key, with automatic track advance.
+  - Runtime music/effects volume and mute settings controlled from Options.
 - `scripts/generate_audio_assets.py`
   - Generates redistributable local WAV files in `public/assets/audio/` for continuity and optional future use.
 

@@ -8,11 +8,12 @@ import DuncanGarage from './landmarks/DuncanGarage.jsx';
 import TotemPoles from './landmarks/TotemPoles.jsx';
 import Trees from './landmarks/Trees.jsx';
 import MountainBackdrop from './landmarks/MountainBackdrop.jsx';
+import { makeTerrainTexture } from './proceduralTextures.js';
 
-const roadMaterial = new THREE.MeshStandardMaterial({ color: COLORS.asphalt, roughness: 0.86 });
-const sidewalkMaterial = new THREE.MeshStandardMaterial({ color: COLORS.sidewalk, roughness: 0.82 });
-const grassMaterial = new THREE.MeshStandardMaterial({ color: COLORS.grass, roughness: 0.95 });
-const dryGrassMaterial = new THREE.MeshStandardMaterial({ color: COLORS.dryGrass, roughness: 0.95 });
+const roadMaterial = new THREE.MeshStandardMaterial({ color: COLORS.asphalt, roughness: 0.92, map: makeTerrainTexture('asphalt') });
+const sidewalkMaterial = new THREE.MeshStandardMaterial({ color: COLORS.sidewalk, roughness: 0.86, map: makeTerrainTexture('sidewalk') });
+const grassMaterial = new THREE.MeshStandardMaterial({ color: COLORS.grass, roughness: 0.98, map: makeTerrainTexture('grass') });
+const dryGrassMaterial = new THREE.MeshStandardMaterial({ color: COLORS.dryGrass, roughness: 0.98, map: makeTerrainTexture('dryGrass') });
 const lineMaterial = new THREE.MeshStandardMaterial({ color: '#e5dfc9', roughness: 0.7 });
 
 export default function DuncanWorld() {

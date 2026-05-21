@@ -49,3 +49,27 @@ Result:
 Build note:
 
 - In this iCloud Drive checkout, Vite's built-in public directory copy and recursive `cp` both stalled on quarantined MP3 files. The build now disables Vite public copying and runs `scripts/copy_public_assets.sh`, which copies public assets file-by-file after Vite finishes. Clearing soundtrack extended attributes with `xattr -c public/assets/audio/music/*.mp3` fixed the MP3 copy stall.
+
+## 2026-05-21 UI/title revision
+
+Commands run:
+
+```bash
+npm run build
+python3 -m http.server 4173 -d dist
+```
+
+Result:
+
+- `npm run build` completed successfully after the title/menu, touch-control, procedural-material, and moving-traffic changes.
+- `dist/assets/audio/music/` contained all 8 soundtrack files.
+- `dist/assets/title/smores-title-card.png` existed in build output.
+- Browser preview at `http://localhost:4173/` rendered the title-card menu.
+- Title menu exposed Adventure, Collection, and Options; Extras was not present in the interactive menu.
+- Pressing `Enter` started gameplay.
+- Gameplay rendered a canvas with no `.hud` and no `.controls-card`, keeping the main play view unobstructed.
+- Options exposed touch controls, mute, music volume, and effects volume; enabling touch controls displayed the on-screen touch pad after starting.
+
+Build note:
+
+- `scripts/copy_public_assets.sh` now hard-links public files into `dist/` instead of byte-copying. This avoids iCloud/quarantine stalls on large local media while preserving normal built asset paths.

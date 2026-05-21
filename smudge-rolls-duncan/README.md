@@ -22,12 +22,13 @@ npm run preview
 
 ## Controls
 
+- `Enter`: start Adventure from the title screen
 - `W` or Up Arrow: roll forward
 - `S` or Down Arrow: roll backward
 - `A` or Left Arrow: roll left
 - `D` or Right Arrow: roll right
 
-The camera follows the ball. Smudge stays behind the ball and visually pushes it. The local soundtrack starts after the first movement key because browsers require a user gesture before music playback.
+The camera follows the ball. Smudge stays behind the ball and visually pushes it. The local soundtrack starts after the title-screen start action or first movement input because browsers require a user gesture before music playback. Touch controls can be enabled from Options.
 
 ## Gameplay
 
@@ -45,6 +46,9 @@ The camera follows the ball. Smudge stays behind the ball and visually pushes it
 - Repeated collectibles are drawn with `InstancedMesh`.
 - Smudge is fully procedural: body ellipsoid, head, grey-blue points, tail, legs/paws, ears, blue eyes, whiskers, and walk/push animation.
 - Eight local MP3 soundtrack tracks are included under `public/assets/audio/music/` and play as an in-game playlist.
+- The title screen uses local title-card art under `public/assets/title/`, with Adventure, Collection, and Options surfaced as the current menu.
+- Ground, road, and sidewalk surfaces use generated local canvas textures for added depth.
+- Simple moving cars circulate through the world and become collectible once the Katamari reaches car scale.
 
 ## Project structure
 

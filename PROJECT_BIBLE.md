@@ -58,3 +58,71 @@ Append-only project ledger. Do not rewrite prior entries.
 - Local branch `main` is now tracking `origin/main`.
 - Pre-push game-build commit was `9358ad4 Initial S'mores Katamari game build`.
 - This entry records the completed remote publication step and will be committed as an additive Bible follow-up.
+
+## 2026-05-21 - UI/Title Revision Discovery
+
+- User requested the in-game top HUD box be removed because it blocks gameplay visibility.
+- User requested Enter-to-start level flow and title-page use of the dropped title-card asset.
+- Found one new title-card candidate: `smudge-rolls-duncan/17cbaf05-6b1b-4642-8bc6-1f988c6ad1c9.png`.
+- Title-card content includes Adventure, Collection, Options, Extras, and `Press Start`; implementation scope for this pass: Adventure starts play, Collection is present but not built out, Options exposes touch/audio settings, Extras is removed.
+- User also requested more visual depth through textures/procedural texture work and simple moving world objects such as cars.
+
+## 2026-05-21 - Title Asset Staged For Runtime
+
+- Moved dropped title-card image from `smudge-rolls-duncan/17cbaf05-6b1b-4642-8bc6-1f988c6ad1c9.png` to `smudge-rolls-duncan/public/assets/title/smores-title-card.png`.
+- Cleared extended attributes on the runtime title image with `xattr -c` to avoid the iCloud/quarantine copy stalls observed with MP3 assets.
+- The title card will be used as full-screen menu art; source root will not keep the random UUID filename.
+
+## 2026-05-21 - Source Attribute Cleanup
+
+- Several existing source files still had macOS quarantine attributes, causing simple reads to hang in this iCloud Drive checkout.
+- Ran recursive `xattr -cr` on source/docs/package files before code edits.
+- This mirrors the prior MP3 copy issue and prevents local tooling from blocking on ordinary reads.
+
+## 2026-05-21 - Title/Menu, Touch Controls, Materials, Traffic Implemented
+
+- Replaced gameplay HUD/control-card flow with a full-screen title/menu overlay driven by `src/game/ui/TitleScreen.jsx`.
+- Title screen uses `/assets/title/smores-title-card.png`, animated sparkle elements, and a short CSS Smudge/ball roll-out when Adventure starts.
+- Adventure starts the game via click or Enter; Collection is visible but disabled for this pass; Options exposes touch controls, mute, music volume, and effects volume; Extras is not implemented.
+- Gameplay view no longer renders the top HUD box or bottom instruction card, preserving visibility while playing.
+- Added optional touch movement through `src/game/ui/TouchControls.jsx` and extended keyboard input state with `touchX/touchZ`.
+- Added runtime audio option support in `AudioEngine.setOptions()`.
+- Added procedural grass/asphalt/sidewalk CanvasTexture materials via `src/game/world/proceduralTextures.js`.
+- Added simple moving traffic via `src/game/world/MovingTraffic.jsx`; cars move on road paths and can be collected once the Katamari is large enough.
+
+## 2026-05-21 - Build Copy Strategy Adjusted
+
+- Build initially stalled again while copying MP3 data from `public/assets/audio/music/` into `dist/`.
+- `com.apple.macl` extended attributes remain on the downloaded MP3 files even after ordinary `xattr -c`, and byte-copy tools can still block in this iCloud path.
+- Updated `scripts/copy_public_assets.sh` to hard-link public files into `dist/` after Vite builds instead of reading and rewriting the asset bytes.
+- Rationale: `dist/` is generated output on the same filesystem; hard links preserve normal served file paths without duplicating or re-reading large quarantined media.
+
+## 2026-05-21 - Build Verification After UI Revision
+
+- Production build completed after title/menu, touch-control, procedural-material, and moving-traffic changes.
+- Verified `dist/assets/audio/music/` contains 8 soundtrack files.
+- Verified `dist/assets/title/smores-title-card.png` exists and is linked into the build output.
+- Build command used for the successful run: `node node_modules/esbuild/bin/esbuild --version && rm -rf dist && node node_modules/vite/bin/vite.js build && ./scripts/copy_public_assets.sh` from the app root.
+- System Node/Vite sometimes stalls on iCloud-backed files; the successful build completed after waiting for Vite transform to finish and using hard links for public assets.
+
+## 2026-05-21 - Title Overlay Polish
+
+- Browser screenshot showed the custom `Press Enter to Start` prompt collided with the artwork's built-in bottom `Press Start` text.
+- Browser screenshot also showed the objective copy overlapping the artwork's lower-right credits area.
+- Moved the Enter prompt and objective text into the left title-menu panel so the title art stays readable and Extras remains covered by the custom three-button menu.
+
+## 2026-05-21 - Browser Verification After UI Revision
+
+- Served built `dist/` via `python3 -m http.server 4173 -d dist` because Vite preview intermittently hangs in this iCloud-backed checkout.
+- Browser verification confirmed the title screen renders with the title-card image and interactive Adventure, Collection, and Options menu entries.
+- Browser verification confirmed Extras is absent from the interactive menu.
+- Browser verification confirmed pressing Enter starts gameplay.
+- Browser verification confirmed gameplay canvas renders with no `.hud` and no `.controls-card` visible.
+- Browser verification confirmed Options exposes touch controls and audio settings, and enabling touch controls displays `.touch-pad` after starting.
+- Updated README, project handoff, asset manifest, and smoke test notes to reflect the UI/title/material/traffic changes.
+
+## 2026-05-21 - Commit Scope Check
+
+- Pre-commit status showed two untracked GLB files under `collectables/`: `smudge-collectible.glb` and `bryan-plaid-collectible.glb`.
+- User explicitly said not to worry about the Collection section this turn, so those GLB files are left unstaged and untouched.
+- Confirmed Git is not tracking `smudge-rolls-duncan/dist/` or `smudge-rolls-duncan/node_modules/`.

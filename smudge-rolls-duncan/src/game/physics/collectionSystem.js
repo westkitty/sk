@@ -55,6 +55,20 @@ export function collectNearbyItems({ player, items, spatialHash, onCollect }) {
   return collected;
 }
 
+export function collectDynamicItem(player, item) {
+  if (item.collected || !canCollect(player.radius, item)) return false;
+  weldItemToKatamari(player, item);
+  item.collected = true;
+  player.collectedCount += 1;
+  player.collectedVolume += item.volumeContribution;
+  player.volume += item.volumeContribution * PHYSICS.GROWTH_MULTIPLIER;
+  player.lastCollectedName = item.name;
+  if (item.iconic) player.collectedIconicIds.add(item.id);
+  applyRadiusFromVolume(player);
+  updateWinState(player);
+  return true;
+}
+
 function canCollect(ballRadius, item) {
   const tierModifier = item.collectRatio ?? PHYSICS.COLLECTION_RATIO;
   return item.radius <= ballRadius * tierModifier;

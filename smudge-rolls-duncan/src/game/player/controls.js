@@ -12,7 +12,15 @@ const KEY_MAP = {
 };
 
 export function useKeyboardInput() {
-  const inputRef = useRef({ forward: false, backward: false, left: false, right: false, audioUnlocked: false });
+  const inputRef = useRef({
+    forward: false,
+    backward: false,
+    left: false,
+    right: false,
+    touchX: 0,
+    touchZ: 0,
+    audioUnlocked: false
+  });
 
   useEffect(() => {
     const setKey = (event, isDown) => {
@@ -36,9 +44,17 @@ export function useKeyboardInput() {
 }
 
 export function getMoveVector(inputState) {
-  const x = (inputState.right ? 1 : 0) - (inputState.left ? 1 : 0);
-  const z = (inputState.backward ? 1 : 0) - (inputState.forward ? 1 : 0);
+  const keyX = (inputState.right ? 1 : 0) - (inputState.left ? 1 : 0);
+  const keyZ = (inputState.backward ? 1 : 0) - (inputState.forward ? 1 : 0);
+  const x = keyX + (inputState.touchX || 0);
+  const z = keyZ + (inputState.touchZ || 0);
   const length = Math.hypot(x, z);
   if (length > 1) return { x: x / length, z: z / length };
   return { x, z };
+}
+
+export function setTouchVector(inputState, x, z) {
+  inputState.touchX = x;
+  inputState.touchZ = z;
+  if (Math.hypot(x, z) > 0.01) inputState.audioUnlocked = true;
 }

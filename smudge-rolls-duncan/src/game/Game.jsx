@@ -1,8 +1,10 @@
 import { Canvas, useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
-import HUD from './ui/HUD.jsx';
+import TitleScreen from './ui/TitleScreen.jsx';
+import TouchControls from './ui/TouchControls.jsx';
 import DuncanWorld from './world/DuncanWorld.jsx';
+import MovingTraffic from './world/MovingTraffic.jsx';
 import CollectibleInstances from './world/items/CollectibleInstances.jsx';
 import { generateCollectibles } from './world/items/itemGenerator.js';
 import { resolveZoneName, WORLD_BOUNDS } from './world/mapLayout.js';
@@ -25,6 +27,8 @@ export default function Game() {
   const [version, setVersion] = useState(0);
   const [music, setMusic] = useState({ title: 'Press a movement key to start music', index: 0, total: SOUNDTRACK.length, playing: false });
   const [hud, setHud] = useState(() => makeHud(playerRef.current, generatedItems.length));
+  const [screen, setScreen] = useState('title');
+  const [options, setOptions] = useState({ touchControls: false, muted: false, musicVolume: 0.34, effectsVolume: 1 });
 
   useEffect(() => {
     spatialHashRef.current.build(itemsRef.current);
@@ -32,30 +36,53 @@ export default function Game() {
     return () => audioRef.current?.dispose();
   }, []);
 
+  useEffect(() => {
+    audioRef.current?.setOptions(options);
+  }, [options]);
+
+  const updateOptions = (next) => setOptions((current) => ({ ...current, ...next }));
+  const startGame = () => {
+    inputRef.current.audioUnlocked = true;
+    audioRef.current?.ensure();
+    setScreen('playing');
+  };
+
   return (
     <div className="game-shell">
-      <HUD hud={hud} music={music} />
-      <div className="canvas-wrap">
-        <Canvas shadows dpr={[1, 1.5]} camera={{ position: [0, 2.4, 5], fov: 58, near: 0.03, far: 620 }} gl={{ antialias: true, powerPreference: 'high-performance' }}>
-          <color attach="background" args={['#a8cee0']} />
-          <fog attach="fog" args={['#a8cee0', 95, 360]} />
-          <hemisphereLight args={['#dff5ff', '#7e765f', 1.55]} />
-          <directionalLight position={[42, 58, 24]} intensity={2.1} castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-90} shadow-camera-right={90} shadow-camera-top={90} shadow-camera-bottom={-90} shadow-camera-near={5} shadow-camera-far={170} />
-          <GameScene
-            playerRef={playerRef}
-            itemsRef={itemsRef}
-            spatialHashRef={spatialHashRef}
-            inputRef={inputRef}
-            audioRef={audioRef}
-            version={version}
-            setVersion={setVersion}
-            setHud={setHud}
-          />
-        </Canvas>
-      </div>
-      <div className="controls-card">
-        WASD or arrow keys roll the Katamari and start the soundtrack. Smudge stays behind the ball and pushes. Small objects unlock bigger chaos; Duncan landmarks become collectible at larger diameter.
-      </div>
+      {screen === 'playing' && (
+        <>
+          <div className="canvas-wrap">
+            <Canvas shadows dpr={[1, 1.5]} camera={{ position: [0, 2.4, 5], fov: 58, near: 0.03, far: 620 }} gl={{ antialias: true, powerPreference: 'high-performance' }}>
+              <color attach="background" args={['#a8cee0']} />
+              <fog attach="fog" args={['#a8cee0', 95, 360]} />
+              <hemisphereLight args={['#dff5ff', '#7e765f', 1.55]} />
+              <directionalLight position={[42, 58, 24]} intensity={2.1} castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-90} shadow-camera-right={90} shadow-camera-top={90} shadow-camera-bottom={-90} shadow-camera-near={5} shadow-camera-far={170} />
+              <GameScene
+                playerRef={playerRef}
+                itemsRef={itemsRef}
+                spatialHashRef={spatialHashRef}
+                inputRef={inputRef}
+                audioRef={audioRef}
+                version={version}
+                setVersion={setVersion}
+                setHud={setHud}
+              />
+            </Canvas>
+          </div>
+          <TouchControls inputRef={inputRef} enabled={options.touchControls} />
+        </>
+      )}
+      {screen !== 'playing' && (
+        <TitleScreen
+          mode={screen}
+          music={music}
+          options={options}
+          onStart={startGame}
+          onOpenOptions={() => setScreen('options')}
+          onCloseOptions={() => setScreen('title')}
+          onOptionsChange={updateOptions}
+        />
+      )}
       {hud.victory && (
         <div className="victory">
           <h2>Smudge has rolled Duncan.</h2>
@@ -101,6 +128,16 @@ function GameScene({ playerRef, itemsRef, spatialHashRef, inputRef, audioRef, ve
   return (
     <>
       <DuncanWorld />
+      <MovingTraffic
+        playerRef={playerRef}
+        itemsRef={itemsRef}
+        onCollect={(newItems) => {
+          audioRef.current?.playCollect('large');
+          setVersion((v) => v + 1);
+          setHud(makeHud(playerRef.current, itemsRef.current.length));
+          if (newItems.some((item) => item.iconic) || playerRef.current.collectedCount % 70 === 0) audioRef.current?.playMeow();
+        }}
+      />
       <CollectibleInstances itemsRef={itemsRef} version={version} />
       <Katamari playerRef={playerRef} itemsRef={itemsRef} version={version} />
       <Smudge playerRef={playerRef} />

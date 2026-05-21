@@ -20,6 +20,9 @@ export class AudioEngine {
     this.musicIndex = 0;
     this.musicStarted = false;
     this.onMusicChange = onMusicChange;
+    this.musicVolume = 0.34;
+    this.effectsVolume = 1;
+    this.muted = false;
   }
 
   ensure() {
@@ -53,7 +56,7 @@ export class AudioEngine {
       this.music.load();
     }
     const music = new Audio(track.src);
-    music.volume = 0.34;
+    music.volume = this.getMusicOutputVolume();
     music.preload = 'auto';
     music.addEventListener('ended', () => {
       this.musicIndex = (this.musicIndex + 1) % SOUNDTRACK.length;
@@ -67,6 +70,22 @@ export class AudioEngine {
     });
   }
 
+  setOptions({ musicVolume = this.musicVolume, effectsVolume = this.effectsVolume, muted = this.muted } = {}) {
+    this.musicVolume = musicVolume;
+    this.effectsVolume = effectsVolume;
+    this.muted = muted;
+    if (this.music) this.music.volume = this.getMusicOutputVolume();
+    if (this.windGain) this.windGain.gain.value = this.muted ? 0 : 0.018 * this.effectsVolume;
+  }
+
+  getMusicOutputVolume() {
+    return this.muted ? 0 : this.musicVolume;
+  }
+
+  getEffectsOutputVolume(base) {
+    return this.muted ? 0.0001 : Math.max(0.0001, base * this.effectsVolume);
+  }
+
   playCollect(size = 'small') {
     const ctx = this.ensure();
     if (!ctx) return;
@@ -77,7 +96,7 @@ export class AudioEngine {
     osc.frequency.setValueAtTime(size === 'large' ? 110 : 460, now);
     osc.frequency.exponentialRampToValueAtTime(size === 'large' ? 60 : 820, now + 0.12);
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(size === 'large' ? 0.22 : 0.12, now + 0.01);
+    gain.gain.exponentialRampToValueAtTime(this.getEffectsOutputVolume(size === 'large' ? 0.22 : 0.12), now + 0.01);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + (size === 'large' ? 0.24 : 0.13));
     osc.connect(gain);
     gain.connect(ctx.destination);
@@ -98,7 +117,7 @@ export class AudioEngine {
     osc.frequency.exponentialRampToValueAtTime(320, now + 0.12);
     osc.frequency.exponentialRampToValueAtTime(690, now + 0.23);
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.035, now + 0.03);
+    gain.gain.exponentialRampToValueAtTime(this.getEffectsOutputVolume(0.035), now + 0.03);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.27);
     osc.connect(gain);
     gain.connect(ctx.destination);
@@ -124,7 +143,7 @@ export class AudioEngine {
     source.loop = true;
     filter.type = 'lowpass';
     filter.frequency.value = 480;
-    gain.gain.value = 0.018;
+    gain.gain.value = this.getEffectsOutputVolume(0.018);
     source.connect(filter);
     filter.connect(gain);
     gain.connect(ctx.destination);
