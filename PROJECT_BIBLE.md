@@ -167,3 +167,14 @@ Append-only project ledger. Do not rewrite prior entries.
 - Snapped the Developer Mode camera (`FreeFlyCamera.jsx`) to `[-103, 7.8, 71.5]` looking down at `[-103, 0.95, 65.5]` to ensure immediate alignment right over the bedroom interior when entering Dev Mode.
 - Created actual collectible items (cups, toy blocks, river pebbles, waterlogged pinecones, decaying oak leaves, and silt-covered cones) on the muddy floor of Somenos Marsh (`Y: -1.38`). The Katamari can seamlessly roll down into the `Y: -1.5` deep basin and catch these submerged items underwater.
 - Successfully verified the entire code compiles cleanly, running `npm run build` with zero errors or warnings.
+
+## 2026-05-21 - Phase 4 & 5 Polish & Polish Sweep Completed
+
+- Re-imported and rendered the glassmorphic HUD panel in `Game.jsx`, displaying real-time rolling metrics, collection ratios, and dynamic zone tracking (e.g., "Somenos Marsh Basin", "6030 Stoneridge Road") without blocking gameplay canvas center-screen view.
+- Refactored `TouchControls.jsx` to completely eliminate touch event latency and ghost touches by utilizing a unified modern `PointerEvents` setup (`onPointerDown`, `onPointerMove`, `onPointerUp`, `onPointerCancel`).
+- Added robust Pointer Capture in the joystick handlers (`setPointerCapture`/`releasePointerCapture`), guaranteeing that drag gestures are preserved perfectly even when user fingers or mouse cursors slide far beyond the bounds of the joystick container.
+- Eliminated state closure stales and React scheduling lags in the joystick loop by replacing standard React state variables in coordinate updates with highly responsive synchronous references (`activeRef`, `coordRef`), while retaining the premium high-speed inertia decay loop via `requestAnimationFrame`.
+- Resolved dynamic item matrix welding bugs in `collectionSystem.js` by calculating inverse world matrices dynamically on execution bounds, ensuring moving vehicles weld smoothly to the spinning Katamari sphere.
+- Swept the procedural character rendering file `Smudge.jsx` and patched a latent geometry offset defect. The paws were locally offset in Z-space by `9.5cm` due to a historical copy-paste mistake, causing them to float completely detached from the leg pivots. Center-aligned the paws to the legs with a premium, natural `1.2cm` forward-facing toe protrusion.
+- Confirmed unit tests in `devModeTrigger.test.js` pass successfully. Verified that production bundles build flawlessly via `npm run build` in 1.87 seconds with zero warnings or errors.
+

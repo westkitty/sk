@@ -52,7 +52,7 @@ export default function Smudge({ playerRef }) {
       const phase = time * 11 + (i % 2 === 0 ? 0 : Math.PI);
       const swing = Math.sin(phase) * 0.16 * push;
       legRefs[i].current.rotation.x = swing;
-      pawRefs[i].current.position.z = (i < 2 ? 0.095 : -0.095) + Math.max(0, swing) * 0.02;
+      pawRefs[i].current.position.z = 0.012 + Math.max(0, swing) * 0.02;
     }
   });
 
@@ -100,7 +100,7 @@ function Legs({ legRefs, pawRefs, materials }) {
       <mesh material={materials.point} castShadow receiveShadow scale={[0.022, 0.07, 0.024]} position={[0, -0.025, 0]}>
         <sphereGeometry args={[1, 10, 8]} />
       </mesh>
-      <mesh ref={pawRefs[index]} material={materials.pointDark} castShadow receiveShadow scale={[0.028, 0.016, 0.036]} position={[0, -0.083, index < 2 ? 0.095 : -0.095]}>
+      <mesh ref={pawRefs[index]} material={materials.pointDark} castShadow receiveShadow scale={[0.028, 0.016, 0.036]} position={[0, -0.083, 0.012]}>
         <sphereGeometry args={[1, 10, 8]} />
       </mesh>
     </group>

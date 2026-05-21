@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import TitleScreen from './ui/TitleScreen.jsx';
 import TouchControls from './ui/TouchControls.jsx';
+import HUD from './ui/HUD.jsx';
 import DuncanWorld from './world/DuncanWorld.jsx';
 import MovingTraffic from './world/MovingTraffic.jsx';
 import CollectibleInstances from './world/items/CollectibleInstances.jsx';
@@ -85,6 +86,7 @@ export default function Game() {
               />
             </Canvas>
           </div>
+          <HUD hud={hud} music={music} />
           <TouchControls inputRef={inputRef} enabled={options.touchControls && !devMode} />
           {devMode && <div className="dev-mode-indicator">DEV MODE</div>}
         </>

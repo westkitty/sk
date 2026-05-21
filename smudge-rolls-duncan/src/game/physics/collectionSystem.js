@@ -18,9 +18,6 @@ export function collectNearbyItems({ player, items, spatialHash, onCollect }) {
   let collectedAny = false;
   const collected = [];
 
-  ballMatrix.compose(player.position, player.quaternion, oneScale);
-  invBallMatrix.copy(ballMatrix).invert();
-
   for (const item of candidates) {
     if (item.collected) continue;
     if (!canCollect(player.radius, item)) continue;
@@ -75,6 +72,9 @@ function canCollect(ballRadius, item) {
 }
 
 function weldItemToKatamari(player, item) {
+  ballMatrix.compose(player.position, player.quaternion, oneScale);
+  invBallMatrix.copy(ballMatrix).invert();
+
   itemPos.fromArray(item.position);
   itemScale.fromArray(item.scale ?? [1, 1, 1]);
   itemQuat.setFromEuler(new THREE.Euler(...(item.rotation ?? [0, 0, 0]), 'XYZ'));

@@ -65,6 +65,16 @@ export const ZONES = {
     name: 'E&N Duncan Train Station',
     center: [-36, 0, -55],
     size: [54, 38]
+  },
+  somenosMarsh: {
+    name: 'Somenos Marsh Basin',
+    center: [122, 0, -128],
+    size: [72, 72]
+  },
+  cowichanRiver: {
+    name: 'Cowichan River Channel',
+    center: [0, 0, 104],
+    size: [340, 24]
   }
 };
 
