@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { COLORS } from '../../constants.js';
+import SmudgesHouse from './SmudgesHouse.jsx';
 
 const wallMat = new THREE.MeshStandardMaterial({ color: '#cdbfae', roughness: 0.82 });
 const trimMat = new THREE.MeshStandardMaterial({ color: '#6a6a61', roughness: 0.8 });
@@ -21,14 +22,24 @@ export default function Townhouses() {
       </mesh>
       {rows.map((row, rowIndex) => (
         <group key={rowIndex} position={[-137, 0, row.z]}>
-          {Array.from({ length: row.count }).map((_, i) => (
-            <TownhouseUnit key={i} position={[i * 9.2, 0, 0]} rotation={[0, row.rotation, 0]} variation={(i + rowIndex) % 4} />
-          ))}
+          {Array.from({ length: row.count }).map((_, i) => {
+            // Omit indices 2, 3, and 4 in rows z = 76 and z = 43 to clear space for Smudge's duplex
+            if ((row.z === 76 || row.z === 43) && (i === 2 || i === 3 || i === 4)) {
+              return null;
+            }
+            return (
+              <TownhouseUnit key={i} position={[i * 9.2, 0, 0]} rotation={[0, row.rotation, 0]} variation={(i + rowIndex) % 4} />
+            );
+          })}
         </group>
       ))}
+      <group position={[-98.5, 0, 60]}>
+        <SmudgesHouse />
+      </group>
     </group>
   );
 }
+
 
 function TownhouseUnit({ position, rotation, variation }) {
   const doorX = variation % 2 === 0 ? -1.6 : 1.6;

@@ -143,3 +143,20 @@ Append-only project ledger. Do not rewrite prior entries.
 - Identified that duplicate React 19 files were added at the root level in error during a previous turn's context history reset.
 - Outlined a plan in `implementation_plan.md` to remove these duplicate root-level boilerplate files and establish `smudge-rolls-duncan` as the master code directory.
 
+## 2026-05-21 - Phase 2 Initialized: Smudge's House Interior Recovery & Planning
+
+- Recovered the high-fidelity detailed geometries for `SmudgesHouse.jsx` and the coordinate logic of `GameScene.jsx` from the historical git commit `030338a`.
+- Analyzed and calculated the precise placement coordinates: positioning `SmudgesHouse` at `[-98.5, 0, 60]` puts the starting brick fireplace hearth exactly at the player starting coordinates `[-105, 0.4, 58]` in the Stoneridge residential zone.
+- Drafted Phase 2 plan in `implementation_plan.md` and `task.md` outlining the integration strategy, filtering overlapping generic townhouses in `Townhouses.jsx`, and configuring start positions in `constants.js` to spawn the player inside the fireplace hearth next to the yellow shag rug.
+
+## 2026-05-21 - Phase 2 Execution: Smudge's House Interior & Starting Items Placed
+
+- Created the custom high-fidelity townhouse duplex building `SmudgesHouse.jsx` with detailed golden hardwood floors, fireplace hearth spawn pad, ceramic kitchen tiles, curved granite breakfast bar, vaulted cedar rafter beams, and backyard lawn/wooden fences.
+- Modified `Townhouses.jsx` to render the custom `SmudgesHouse` at `[-98.5, 0, 60]` and cleanly omitted overlapping generic townhouse units at indices `2, 3, and 4` in rows `z = 76` and `z = 43` to open up the residential spawn slot.
+- Adjusted player starting coordinates in `constants.js` to `[-105, 0.4, 58]`, successfully spawning the Katamari on top of the shag rug right in front of the brick hearth fireplace.
+- Injected specific starting items (toy blocks, coffee cups, takeout containers, oak leaves, and pinecones) scattered throughout the living room rug, kitchen floor, curved bar, and wooden patio deck to provide instant, responsive play targets at spawn.
+- Ran production build `npm run build` and verified it compiles perfectly in 1.81 seconds with zero warnings or errors.
+- Verified background Vite dev server successfully processes live changes and performs Hot Module Replacement (HMR).
+
+
+

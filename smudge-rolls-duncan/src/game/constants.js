@@ -19,7 +19,7 @@ export const PHYSICS = {
 
 export const PLAYER = {
   SMUDGE_HEIGHT_M: 0.254,
-  START_POSITION: [0, 0.28, 0],
+  START_POSITION: [-105, 0.4, 58],
   START_HEADING: [0, 0, -1]
 };
 

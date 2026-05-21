@@ -63,6 +63,43 @@ export function generateCollectibles(seed = MAP_SEED) {
     ['road_sign', 10], ['station_roof_section', 8], ['store_sign', 8]
   ], 0.06);
 
+  // Add specific small items inside Smudge's starting house interior
+  const houseOrigin = [-98.5, 0, 60];
+  const interiorItems = [
+    // On the yellow shag rug
+    { type: 'toy_block', pos: [-5.2, 0.26, -2.8] },
+    { type: 'toy_block', pos: [-4.6, 0.26, -1.2] },
+    { type: 'coffee_cup', pos: [-3.8, 0.26, -2.2] },
+    { type: 'toy_block', pos: [-5.8, 0.26, -1.8] },
+    
+    // In the living room floor area
+    { type: 'toy_block', pos: [-2.0, 0.26, 1.0] },
+    { type: 'toy_block', pos: [-1.2, 0.26, 2.8] },
+    { type: 'toy_block', pos: [-3.0, 0.26, 3.5] },
+    { type: 'takeout_container', pos: [-1.5, 0.26, -3.2] },
+
+    // In the kitchen tile area
+    { type: 'coffee_cup', pos: [4.5, 0.26, 1.5] },
+    { type: 'coffee_cup', pos: [5.2, 0.26, -1.2] },
+    { type: 'takeout_container', pos: [6.0, 0.26, 0.5] },
+
+    // On the kitchen curved granite breakfast bar
+    { type: 'coffee_cup', pos: [3.0, 1.3, 0.0] },
+    { type: 'coffee_cup', pos: [3.0, 1.3, 2.0] },
+
+    // On the back wood deck
+    { type: 'pinecone', pos: [-2.0, 0.86, 11.0] },
+    { type: 'garry_oak_leaf', pos: [2.0, 0.86, 12.0] }
+  ];
+
+  interiorItems.forEach((it, index) => {
+    add(it.type, {
+      id: `house_interior_${index}`,
+      position: [houseOrigin[0] + it.pos[0], it.pos[1], houseOrigin[2] + it.pos[2]],
+      rotation: [0, randomBetween(rng, 0, Math.PI * 2), 0]
+    });
+  });
+
   addStoneridgeTownhouseChunks(add, rng);
   addDowntownStoreSigns(add, rng);
   addLandmarkCollectibles(add);
