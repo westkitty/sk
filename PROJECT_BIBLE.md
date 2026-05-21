@@ -126,3 +126,10 @@ Append-only project ledger. Do not rewrite prior entries.
 - Pre-commit status showed two untracked GLB files under `collectables/`: `smudge-collectible.glb` and `bryan-plaid-collectible.glb`.
 - User explicitly said not to worry about the Collection section this turn, so those GLB files are left unstaged and untouched.
 - Confirmed Git is not tracking `smudge-rolls-duncan/dist/` or `smudge-rolls-duncan/node_modules/`.
+
+## 2026-05-21 - UI Revision Commit Pushed
+
+- Committed UI/title/material/traffic revision as `5a3051b Revise title flow and gameplay visibility`.
+- Pushed commit to `origin/main` at `westkitty/S-mores-Katamari`.
+- Commit intentionally excluded untracked `collectables/*.glb` files because Collection work was out of scope for this turn.
+- Latest verified runtime behavior before commit: title screen renders, Extras absent from interactive menu, Enter starts gameplay, gameplay HUD/control card absent, touch controls appear when enabled, and production build passes.
