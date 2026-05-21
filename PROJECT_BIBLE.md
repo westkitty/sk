@@ -236,3 +236,22 @@ Append-only project ledger. Do not rewrite prior entries.
 - Next implementation moves should turn the new environmental detail into intentional gameplay lanes, starting with the Yellow Footprint Trail through downtown, then Farmers' Market density and Station archive-mode transformation.
 - Keep the new `EnvironmentalDetails.jsx` layer as visual/place scaffolding unless a later mechanic needs a prop to become collectible, movable, or stateful.
 - Before adding more broad world detail, run a visual pass through Developer Mode to check sightlines, prop density, and collision readability around downtown, the station, Sportsplex, McAdam/River edge, and Somenos Marsh.
+
+## 2026-05-21 - Yellow Footprint Trail State Slice
+
+- Added tested route progress helpers in `routeProgress.js` with ordered marker activation, combo counting, completion state, and missed-marker recovery hints.
+- Added `routeProgress.test.js` and confirmed the test first failed because the route progress module did not exist, then passed after implementation.
+
+## 2026-05-21 - Yellow Footprint Trail Rendered Through Downtown
+
+- Added `routeLayout.js` with a Yellow Footprint Trail route from the Stoneridge/transition approach through the station-facing downtown corridor, plaza entry, mural read, shopfront middle, market mouth, and return sightline.
+- Added `RouteMarkers.jsx` to render non-colliding glowing paw/arrow markers with active, completed, future, recovery, and bonus-branch visual states.
+- Wired route progress into `Game.jsx` so player proximity advances markers during normal play, dims completed route steps, and unlocks the first guided-chaos alley branch after the station-street crossing.
+- Verified `node --test src/game/world/routeProgress.test.js src/game/devMode/devModeTrigger.test.js`, `npm run build`, and `git diff --check` all pass.
+
+## 2026-05-21 - Farmers' Market First Playable Slice
+
+- Added `marketLayout.js` and `marketLayout.test.js` to lock the first-playable market shape: lanes stay at or above `2.8m`, with three reward alcoves tied to named corridors.
+- Added `FarmersMarket.jsx` and mounted it in `DuncanWorld.jsx`, creating a visible Station Street market maze with lane guides, soft tent gates, folded tents, table corridors, and reward pockets.
+- Added collectible market clutter types (`produce_crate`, `market_muffin`, `flower_bucket`) and placed them deliberately along table rows, lane edges, and reward alcoves via `itemGenerator.js`.
+- Verified `node --test src/game/world/marketLayout.test.js src/game/world/routeProgress.test.js src/game/devMode/devModeTrigger.test.js`, `npm run build`, and `git diff --check` all pass.

@@ -6,9 +6,12 @@ import TouchControls from './ui/TouchControls.jsx';
 import HUD from './ui/HUD.jsx';
 import DuncanWorld from './world/DuncanWorld.jsx';
 import MovingTraffic from './world/MovingTraffic.jsx';
+import RouteMarkers from './world/RouteMarkers.jsx';
 import CollectibleInstances from './world/items/CollectibleInstances.jsx';
 import { generateCollectibles } from './world/items/itemGenerator.js';
 import { resolveZoneName, WORLD_BOUNDS } from './world/mapLayout.js';
+import { YELLOW_FOOTPRINT_ROUTE } from './world/routeLayout.js';
+import { createRouteProgressState, updateRouteProgress } from './world/routeProgress.js';
 import { SpatialHash } from './physics/spatialHash.js';
 import { createPlayerState, stepKinematicPlayer } from './physics/kinematicPhysics.js';
 import { collectNearbyItems } from './physics/collectionSystem.js';
@@ -115,6 +118,8 @@ export default function Game() {
 
 function GameScene({ playerRef, itemsRef, spatialHashRef, inputRef, audioRef, version, setVersion, setHud, devMode, onExitDevMode }) {
   const hudTimerRef = useRef(0);
+  const routeProgressRef = useRef(createRouteProgressState(YELLOW_FOOTPRINT_ROUTE));
+  const [routeVersion, setRouteVersion] = useState(0);
 
   useFrame((state, dt) => {
     const player = playerRef.current;
@@ -126,6 +131,8 @@ function GameScene({ playerRef, itemsRef, spatialHashRef, inputRef, audioRef, ve
     stepKinematicPlayer(player, input, dt);
     constrainToWorld(player);
     player.zoneName = resolveZoneName(player.position.x, player.position.z);
+    const routeResult = updateRouteProgress(routeProgressRef.current, YELLOW_FOOTPRINT_ROUTE, player.position);
+    if (routeResult.advanced) setRouteVersion((current) => current + 1);
 
     const collected = collectNearbyItems({
       player,
@@ -152,6 +159,7 @@ function GameScene({ playerRef, itemsRef, spatialHashRef, inputRef, audioRef, ve
   return (
     <>
       <DuncanWorld />
+      <RouteMarkers route={YELLOW_FOOTPRINT_ROUTE} progressState={routeProgressRef} version={routeVersion} />
       <MovingTraffic
         playerRef={playerRef}
         itemsRef={itemsRef}

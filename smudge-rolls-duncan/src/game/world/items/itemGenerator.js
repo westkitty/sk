@@ -1,5 +1,6 @@
 import { ITEM_DEFINITIONS } from './itemCatalog.js';
 import { LANDMARKS, MAP_SEED, WORLD_BOUNDS, ZONES, getTerrainHeight } from '../mapLayout.js';
+import { FARMERS_MARKET_LAYOUT } from '../marketLayout.js';
 
 export function createSeededRng(seed = MAP_SEED) {
   let value = seed >>> 0;
@@ -148,6 +149,7 @@ export function generateCollectibles(seed = MAP_SEED) {
   });
 
   addStoneridgeTownhouseChunks(add, rng);
+  addFarmersMarketPickups(add, rng);
   addDowntownStoreSigns(add, rng);
   addLandmarkCollectibles(add);
 
@@ -196,6 +198,42 @@ function addDowntownStoreSigns(add, rng) {
       scale: [1.1 + rng() * 0.4, 0.8 + rng() * 0.2, 1]
     });
   }
+}
+
+function addFarmersMarketPickups(add, rng) {
+  FARMERS_MARKET_LAYOUT.tableRows.forEach((row) => {
+    for (let i = 0; i < row.count; i += 1) {
+      const x = row.start[0] + row.step[0] * i;
+      const z = row.start[2] + row.step[2] * i;
+      const type = row.type === 'bakery' ? 'market_muffin' : row.type === 'flowers' ? 'flower_bucket' : 'produce_crate';
+      add(type, {
+        id: `market_table_${row.id}_${i}`,
+        position: [x + randomBetween(rng, -0.45, 0.45), 0.22, z + randomBetween(rng, -0.45, 0.45)],
+        rotation: [0, randomBetween(rng, 0, Math.PI * 2), 0],
+        scale: [0.85 + rng() * 0.28, 0.85 + rng() * 0.22, 0.85 + rng() * 0.28]
+      });
+      if (i % 2 === 0) {
+        add(type, {
+          id: `market_lane_${row.id}_${i}`,
+          position: [x + randomBetween(rng, -0.65, 0.65), 0.18, z + (row.type === 'flowers' ? 1.35 : -1.35)],
+          rotation: [0, randomBetween(rng, 0, Math.PI * 2), 0],
+          scale: [0.75 + rng() * 0.2, 0.75 + rng() * 0.2, 0.75 + rng() * 0.2]
+        });
+      }
+    }
+  });
+
+  FARMERS_MARKET_LAYOUT.rewardAlcoves.forEach((alcove, index) => {
+    for (let i = 0; i < 4; i += 1) {
+      add(alcove.rewardType, {
+        id: `market_reward_${alcove.id}_${i}`,
+        position: [alcove.center[0] + randomBetween(rng, -0.95, 0.95), 0.2, alcove.center[2] + randomBetween(rng, -0.85, 0.85)],
+        rotation: [0, randomBetween(rng, 0, Math.PI * 2), 0],
+        scale: [0.9 + rng() * 0.2, 0.9 + rng() * 0.16, 0.9 + rng() * 0.2],
+        name: index === 0 ? 'reward produce crate' : index === 1 ? 'reward flower bucket' : 'reward market muffin'
+      });
+    }
+  });
 }
 
 function addLandmarkCollectibles(add) {

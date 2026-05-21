@@ -5,6 +5,7 @@ import Geography from './landmarks/Geography.jsx';
 import Townhouses from './landmarks/Townhouses.jsx';
 import CommunityCentre from './landmarks/CommunityCentre.jsx';
 import DowntownBuildings from './landmarks/DowntownBuildings.jsx';
+import FarmersMarket from './landmarks/FarmersMarket.jsx';
 import TransitionCottages from './landmarks/TransitionCottages.jsx';
 import HockeyStick from './landmarks/HockeyStick.jsx';
 import TrainStation from './landmarks/TrainStation.jsx';
@@ -32,6 +33,7 @@ export default function DuncanWorld() {
       <Townhouses />
       <CommunityCentre />
       <DowntownBuildings />
+      <FarmersMarket />
       <TransitionCottages />
       <HockeyStick />
       <TrainStation />

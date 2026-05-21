@@ -11,6 +11,9 @@ export const ITEM_DEFINITIONS = {
   takeout_container: { name: 'takeout container', tier: 1, meshKey: 'takeout', radius: 0.17, volume: 0.012, color: '#f1e8d7' },
   tiny_road_cone: { name: 'tiny road cone', tier: 1, meshKey: 'trafficCone', radius: 0.13, volume: 0.006, color: '#ed6a28' },
   garden_pot: { name: 'garden pot', tier: 1, meshKey: 'gardenPot', radius: 0.18, volume: 0.012, color: '#a6603d' },
+  produce_crate: { name: 'produce crate', tier: 1, meshKey: 'produceCrate', radius: 0.22, volume: 0.022, color: '#b8793e' },
+  market_muffin: { name: 'market muffin', tier: 1, meshKey: 'muffin', radius: 0.11, volume: 0.0045, color: '#b7791f' },
+  flower_bucket: { name: 'flower bucket', tier: 1, meshKey: 'flowerBucket', radius: 0.24, volume: 0.026, color: '#d946ef' },
 
   bicycle: { name: 'bicycle', tier: 2, meshKey: 'bicycle', radius: 0.55, volume: 0.22, color: '#345a68', collectRatio: 0.74 },
   market_tent: { name: 'market tent', tier: 2, meshKey: 'marketTent', radius: 1.18, volume: 1.8, color: '#d65b49', collectRatio: 0.77 },
@@ -89,6 +92,15 @@ export function createGeometry(meshKey) {
       break;
     case 'gardenPot':
       geometry = new THREE.CylinderGeometry(0.52, 0.38, 0.7, 8, 1);
+      break;
+    case 'produceCrate':
+      geometry = createProduceCrateGeometry();
+      break;
+    case 'muffin':
+      geometry = createMuffinGeometry();
+      break;
+    case 'flowerBucket':
+      geometry = createFlowerBucketGeometry();
       break;
     case 'bicycle':
       geometry = createBicycleGeometry();
@@ -202,6 +214,35 @@ function createTrafficConeGeometry() {
   return mergeGeometries([
     translated(new THREE.BoxGeometry(1.0, 0.14, 1.0), 0, -0.43, 0),
     translated(new THREE.ConeGeometry(0.38, 1.0, 8), 0, 0.1, 0)
+  ]);
+}
+
+function createProduceCrateGeometry() {
+  return mergeGeometries([
+    translated(new THREE.BoxGeometry(0.9, 0.48, 0.68), 0, 0.2, 0),
+    translated(new THREE.BoxGeometry(0.78, 0.08, 0.06), 0, 0.48, -0.32),
+    translated(new THREE.BoxGeometry(0.78, 0.08, 0.06), 0, 0.48, 0.32),
+    translated(new THREE.SphereGeometry(0.12, 8, 6), -0.22, 0.52, 0.02),
+    translated(new THREE.SphereGeometry(0.12, 8, 6), 0.12, 0.52, -0.12),
+    translated(new THREE.SphereGeometry(0.12, 8, 6), 0.28, 0.52, 0.16)
+  ]);
+}
+
+function createMuffinGeometry() {
+  return mergeGeometries([
+    translated(new THREE.CylinderGeometry(0.28, 0.22, 0.25, 10, 1), 0, 0.1, 0),
+    translated(new THREE.SphereGeometry(0.28, 10, 6), 0, 0.28, 0)
+  ]);
+}
+
+function createFlowerBucketGeometry() {
+  return mergeGeometries([
+    translated(new THREE.CylinderGeometry(0.28, 0.22, 0.48, 9, 1), 0, 0.2, 0),
+    translated(new THREE.CylinderGeometry(0.035, 0.035, 0.68, 5), -0.14, 0.62, 0).rotateZ(0.18),
+    translated(new THREE.CylinderGeometry(0.035, 0.035, 0.72, 5), 0.12, 0.62, 0.08).rotateZ(-0.15),
+    translated(new THREE.SphereGeometry(0.12, 8, 6), -0.2, 0.98, 0),
+    translated(new THREE.SphereGeometry(0.12, 8, 6), 0.18, 1.0, 0.08),
+    translated(new THREE.SphereGeometry(0.1, 8, 6), 0.02, 0.92, -0.16)
   ]);
 }
 
