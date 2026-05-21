@@ -1,16 +1,41 @@
-# React + Vite
+# S'mores Katamari
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+S'mores Katamari is a local, offline-at-runtime Katamari-inspired 3D game starring Smudge and set in a compressed Duncan / North Cowichan, British Columbia playspace.
 
-Currently, two official plugins are available:
+The app lives in `smudge-rolls-duncan/`.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Current State
 
-## React Compiler
+- Phase 5/6 world expansion is implemented locally: additional Duncan zones, roads, regional collectibles, gravel trails, and landmark district components.
+- The current implementation plan is [implementation_plan.md](implementation_plan.md).
+- The append-only project ledger is [PROJECT_BIBLE.md](PROJECT_BIBLE.md).
+- The app handoff is [smudge-rolls-duncan/PROJECT_HANDOFF.md](smudge-rolls-duncan/PROJECT_HANDOFF.md).
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Run
 
-## Expanding the ESLint configuration
+```bash
+cd smudge-rolls-duncan
+npm install
+npm run dev
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Build
+
+```bash
+cd smudge-rolls-duncan
+npm run build
+```
+
+## Verification
+
+Current verification commands:
+
+```bash
+cd smudge-rolls-duncan
+npm run build
+node --test src/game/devMode/devModeTrigger.test.js
+```
+
+## Planning Rule
+
+Future mechanics should adapt the existing level sections rather than inventing a new map. Every mechanic needs a prepared physical space: lane width, approach route, pickup density, obstacle language, state logic, recovery behavior, and a visual reason to exist.

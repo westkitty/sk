@@ -127,10 +127,23 @@ User-supplied research PDFs and the Smudge reference sheet were also used as loc
 
 ## Suggested next work
 
-1. Add optional gamepad input.
-2. Add a pause/settings menu with audio mute and camera sensitivity.
-3. Add music controls for next track, volume, and mute.
-4. Add more tuned item spawn lanes so growth pacing can be adjusted per playtest.
-5. Add particle bursts for collection feedback.
-6. Replace some simple merged geometries with optimized authored GLB files only if the asset licenses are redistributable and documented.
-7. Add automated Playwright smoke tests once a browser test environment is available.
+The next major pass is defined in root `implementation_plan.md`.
+
+Required first playable order:
+
+1. Yellow Footprint Trail.
+2. Farmers' Market Tent Maze.
+3. Cowichan Valley Museum / Duncan Train Station archive mode.
+4. Totem Resonance Nodes with protected-landmark rules.
+5. Station Street Mural Alley.
+
+Design constraint: adapt the existing Duncan sections. Do not invent a new town layout. Each mechanic needs section-specific lane width, approach angle, pickup density, obstacle language, local state progression, and recovery behavior.
+
+Secondary backlog after the first playable scope:
+
+1. Charles Hoey Park Garden Rings.
+2. Friendship Square / Hiiye'yutul' mutable plaza states.
+3. Kenneth / Station Street shopfront bounceables.
+4. BC Forest Discovery Centre rail loop.
+5. Ghost of the Giant Hockey Stick quest.
+6. Optional gamepad input, pause/settings refinements, particle bursts, and Playwright smoke tests.

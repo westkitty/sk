@@ -190,3 +190,13 @@ Append-only project ledger. Do not rewrite prior entries.
 - Verified starting position `[-103, 0.95, 65.5]` on Smudge's starting bed mattress and Dev Mode fly camera snap at `[-103, 7.8, 71.5]` looking down at `[-103, 0.95, 65.5]` remain perfectly aligned.
 - Successfully ran the production build (`npm run build`) which compiled cleanly in 2.05 seconds with zero compiler errors or warnings.
 
+## 2026-05-21 - Mechanic-to-Space Implementation Plan Rebuilt
+
+- Re-examined the repository state and confirmed local `main` was clean at commit `d332f77 Implement geographic map and mechanic integration`, one commit ahead of `origin/main` before this documentation pass.
+- Confirmed the previously referenced `implementation_plan.md` and `task.md` files were absent from the current root despite earlier Bible references.
+- Created a new root `implementation_plan.md` based on the corrected design direction: adapt existing level sections rather than inventing a new town layout.
+- The plan requires mechanic-to-space accountability for each interactive section: lane width, approach angle, pickup density, obstacle language, local state progression, recovery behavior, and visual purpose.
+- The first playable implementation order is now documented as Yellow Footprint Trail, Farmers' Market, Museum / Train Station archive mode, Totem Resonance, and Mural Alley.
+- The plan explicitly rejects a day/night cycle and instead uses local state changes from route completion, market clearing, archive mode, resonance pulses, size tiers, and quest progression.
+- Protected cultural anchors are documented as non-collectible, non-destructible, non-obstacle, non-power-up, and non-loot-container landmarks used only for respectful orientation or reveal behavior.
+- Replaced the stale root Vite README with project-specific run/build/planning guidance and updated `smudge-rolls-duncan/PROJECT_HANDOFF.md` so suggested next work points to the rebuilt implementation plan.
