@@ -133,3 +133,13 @@ Append-only project ledger. Do not rewrite prior entries.
 - Pushed commit to `origin/main` at `westkitty/S-mores-Katamari`.
 - Commit intentionally excluded untracked `collectables/*.glb` files because Collection work was out of scope for this turn.
 - Latest verified runtime behavior before commit: title screen renders, Extras absent from interactive menu, Enter starts gameplay, gameplay HUD/control card absent, touch controls appear when enabled, and production build passes.
+
+## 2026-05-21 - Branch Alignment and Redundant Files Audit
+
+- Discovered branch `origin/codex/hidden-dev-mode` containing the secret transparent click-the-star dev mode triggers, `FreeFlyCamera.jsx`, and title options menu.
+- Successfully merged branch `origin/codex/hidden-dev-mode` into `main` cleanly without conflicts.
+- Confirmed the 8 parallel background soundtrack MP3s in `public/assets/audio/music` play and cycle seamlessly.
+- Confirmed full kinematic rolling physics with inertia and momentum are active in `kinematicPhysics.js`.
+- Identified that duplicate React 19 files were added at the root level in error during a previous turn's context history reset.
+- Outlined a plan in `implementation_plan.md` to remove these duplicate root-level boilerplate files and establish `smudge-rolls-duncan` as the master code directory.
+

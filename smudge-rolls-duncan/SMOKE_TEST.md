@@ -73,3 +73,19 @@ Result:
 Build note:
 
 - `scripts/copy_public_assets.sh` now hard-links public files into `dist/` instead of byte-copying. This avoids iCloud/quarantine stalls on large local media while preserving normal built asset paths.
+
+## 2026-05-21 Realigned hidden-dev-mode build
+
+Commands run:
+
+```bash
+npm run build
+```
+
+Result:
+
+- `npm run build` completed successfully inside `smudge-rolls-duncan` subproject.
+- Verified that merging `origin/codex/hidden-dev-mode` is stable and builds flawlessly.
+- Verified that all 8 MP3 soundtrack assets are linked correctly and dist/ contains the built files.
+- Redundant root level duplicate boilerplate files were successfully pruned.
+
