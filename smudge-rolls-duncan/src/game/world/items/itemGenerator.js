@@ -1,0 +1,177 @@
+import { ITEM_DEFINITIONS } from './itemCatalog.js';
+import { LANDMARKS, MAP_SEED, WORLD_BOUNDS, ZONES } from '../mapLayout.js';
+
+export function createSeededRng(seed = MAP_SEED) {
+  let value = seed >>> 0;
+  return function rng() {
+    value += 0x6D2B79F5;
+    let t = value;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export function generateCollectibles(seed = MAP_SEED) {
+  const rng = createSeededRng(seed);
+  const items = [];
+  const add = (type, partial = {}) => {
+    const def = ITEM_DEFINITIONS[type];
+    const index = items.length;
+    const scale = partial.scale ?? randomScaleForType(type, rng);
+    items.push({
+      id: partial.id ?? `${type}_${index}`,
+      type,
+      name: partial.name ?? def.name,
+      tier: def.tier,
+      radius: partial.radius ?? def.radius,
+      volumeContribution: partial.volumeContribution ?? def.volume,
+      meshKey: partial.meshKey ?? def.meshKey,
+      color: partial.color ?? varyColor(def.color, rng, 0.08),
+      position: partial.position ?? [0, 0, 0],
+      rotation: partial.rotation ?? [0, randomBetween(rng, 0, Math.PI * 2), 0],
+      scale,
+      collected: false,
+      collectRatio: partial.collectRatio ?? def.collectRatio,
+      iconic: partial.iconic ?? def.iconic ?? false
+    });
+  };
+
+  scatter(items, add, rng, ZONES.stoneridge, [
+    ['garry_oak_leaf', 84], ['coffee_cup', 34], ['driveway_gravel', 82], ['toy_block', 34],
+    ['pinecone', 42], ['takeout_container', 22], ['tiny_road_cone', 18], ['garden_pot', 18]
+  ], 0.04);
+
+  scatter(items, add, rng, ZONES.transition, [
+    ['garry_oak_leaf', 54], ['coffee_cup', 24], ['pinecone', 34], ['takeout_container', 24],
+    ['bicycle', 16], ['road_sign', 18], ['trash_bin', 18], ['street_lamp', 12], ['bench', 14]
+  ], 0.05);
+
+  scatter(items, add, rng, ZONES.downtown, [
+    ['coffee_cup', 38], ['takeout_container', 36], ['tiny_road_cone', 22], ['bicycle', 24],
+    ['market_tent', 16], ['small_totem', 34], ['street_lamp', 22], ['bench', 22], ['trash_bin', 24],
+    ['patio_chair', 26], ['road_sign', 22], ['parked_car', 20], ['store_sign', 18], ['small_building', 8]
+  ], 0.08);
+
+  scatter(items, add, rng, ZONES.communityCentre, [
+    ['coffee_cup', 24], ['driveway_gravel', 34], ['tiny_road_cone', 24], ['parked_car', 32],
+    ['trash_bin', 12], ['street_lamp', 10], ['bench', 12], ['townhouse_chunk', 8], ['small_building', 8]
+  ], 0.08);
+
+  scatter(items, add, rng, ZONES.station, [
+    ['garry_oak_leaf', 28], ['coffee_cup', 18], ['small_totem', 14], ['bench', 10],
+    ['road_sign', 10], ['station_roof_section', 8], ['store_sign', 8]
+  ], 0.06);
+
+  addStoneridgeTownhouseChunks(add, rng);
+  addDowntownStoreSigns(add, rng);
+  addLandmarkCollectibles(add);
+
+  return items;
+}
+
+function scatter(items, add, rng, zone, distribution, groundLift = 0.05) {
+  const [cx, , cz] = zone.center;
+  const [sx, sz] = zone.size;
+  for (const [type, count] of distribution) {
+    const def = ITEM_DEFINITIONS[type];
+    for (let i = 0; i < count; i += 1) {
+      const x = randomBetween(rng, cx - sx / 2, cx + sx / 2);
+      const z = randomBetween(rng, cz - sz / 2, cz + sz / 2);
+      const y = groundLift + def.radius * 0.25;
+      add(type, {
+        position: [clamp(x, WORLD_BOUNDS.minX, WORLD_BOUNDS.maxX), y, clamp(z, WORLD_BOUNDS.minZ, WORLD_BOUNDS.maxZ)],
+        rotation: [randomBetween(rng, -0.06, 0.06), randomBetween(rng, 0, Math.PI * 2), randomBetween(rng, -0.06, 0.06)]
+      });
+    }
+  }
+}
+
+function addStoneridgeTownhouseChunks(add, rng) {
+  for (let i = 0; i < 16; i += 1) {
+    add('townhouse_chunk', {
+      position: [-135 + (i % 8) * 8.2 + randomBetween(rng, -1.5, 1.5), 0.62, 72 + Math.floor(i / 8) * -34 + randomBetween(rng, -2, 2)],
+      rotation: [0, i % 2 === 0 ? 0 : Math.PI, 0],
+      scale: [1.0 + rng() * 0.35, 0.85 + rng() * 0.3, 0.9 + rng() * 0.25]
+    });
+  }
+}
+
+function addDowntownStoreSigns(add, rng) {
+  const names = ['Totem Tour Sign', 'Coffee Sign', 'Market Sign', 'Museum Sign', 'Bakery Sign', 'Station Street Sign'];
+  for (let i = 0; i < names.length; i += 1) {
+    add('store_sign', {
+      name: names[i],
+      position: [-10 + i * 10.5, 2.6 + (i % 2) * 0.4, -93.5 + randomBetween(rng, -1.2, 1.2)],
+      rotation: [0, 0, 0],
+      scale: [1.1 + rng() * 0.4, 0.8 + rng() * 0.2, 1]
+    });
+  }
+}
+
+function addLandmarkCollectibles(add) {
+  add('landmark_hockey_stick', {
+    id: 'landmark_hockey_stick',
+    position: LANDMARKS.hockeyStick.position,
+    rotation: LANDMARKS.hockeyStick.rotation,
+    scale: [1, 1, 1],
+    color: '#c89b5a',
+    iconic: true
+  });
+  add('landmark_hockey_puck', {
+    id: 'landmark_hockey_puck',
+    position: LANDMARKS.hockeyPuck.position,
+    rotation: LANDMARKS.hockeyPuck.rotation,
+    scale: [1, 1, 1],
+    color: '#111111',
+    iconic: true
+  });
+  add('landmark_duncan_garage_sign', {
+    id: 'landmark_duncan_garage_sign',
+    position: LANDMARKS.garageSign.position,
+    rotation: LANDMARKS.garageSign.rotation,
+    scale: [1, 1, 1],
+    color: '#a52422',
+    iconic: true
+  });
+}
+
+function randomScaleForType(type, rng) {
+  const base = 0.78 + rng() * 0.48;
+  if (type === 'garry_oak_leaf') return [base, 0.18 + rng() * 0.1, base * randomBetween(rng, 0.72, 1.2)];
+  if (type === 'driveway_gravel') return [base * 0.55, base * 0.45, base * 0.6];
+  if (type === 'coffee_cup') return [0.72 + rng() * 0.18, 0.8 + rng() * 0.32, 0.72 + rng() * 0.18];
+  if (type === 'parked_car') return [0.9 + rng() * 0.28, 0.9 + rng() * 0.14, 0.88 + rng() * 0.24];
+  if (type === 'street_lamp') return [0.8 + rng() * 0.16, 0.9 + rng() * 0.3, 0.8 + rng() * 0.16];
+  if (type === 'small_totem') return [0.85 + rng() * 0.2, 1.05 + rng() * 0.55, 0.85 + rng() * 0.2];
+  if (type === 'market_tent') return [0.9 + rng() * 0.25, 0.9 + rng() * 0.16, 0.9 + rng() * 0.25];
+  if (type === 'small_building') return [0.82 + rng() * 0.35, 0.75 + rng() * 0.45, 0.8 + rng() * 0.28];
+  return [base, base, base];
+}
+
+function varyColor(hex, rng, amount) {
+  const color = hexToRgb(hex);
+  const variance = () => Math.round((rng() * 2 - 1) * amount * 255);
+  return rgbToHex(clamp(color.r + variance(), 0, 255), clamp(color.g + variance(), 0, 255), clamp(color.b + variance(), 0, 255));
+}
+
+function hexToRgb(hex) {
+  const normalized = hex.replace('#', '');
+  return {
+    r: parseInt(normalized.slice(0, 2), 16),
+    g: parseInt(normalized.slice(2, 4), 16),
+    b: parseInt(normalized.slice(4, 6), 16)
+  };
+}
+
+function rgbToHex(r, g, b) {
+  return `#${[r, g, b].map((value) => value.toString(16).padStart(2, '0')).join('')}`;
+}
+
+function randomBetween(rng, min, max) {
+  return min + (max - min) * rng();
+}
+
+function clamp(value, min, max) {
+  return Math.min(max, Math.max(min, value));
+}

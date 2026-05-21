@@ -1,0 +1,9 @@
+.DS_Store
+**/.DS_Store
+
+# Dependency and build outputs
+node_modules/
+dist/
+
+# Original soundtrack staging folder; runtime copies live in smudge-rolls-duncan/public/assets/audio/music/
+game soundtracks/
