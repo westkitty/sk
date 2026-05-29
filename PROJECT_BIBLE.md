@@ -255,3 +255,20 @@ Append-only project ledger. Do not rewrite prior entries.
 - Added `FarmersMarket.jsx` and mounted it in `DuncanWorld.jsx`, creating a visible Station Street market maze with lane guides, soft tent gates, folded tents, table corridors, and reward pockets.
 - Added collectible market clutter types (`produce_crate`, `market_muffin`, `flower_bucket`) and placed them deliberately along table rows, lane edges, and reward alcoves via `itemGenerator.js`.
 - Verified `node --test src/game/world/marketLayout.test.js src/game/world/routeProgress.test.js src/game/devMode/devModeTrigger.test.js`, `npm run build`, and `git diff --check` all pass.
+
+## 2026-05-29 - geoAnchors Coordinate Conversion Foundation Implemented
+
+- Created the `geoAnchors.js` module implementing a local tangent-plane coordinate conversion system.
+- Centered origin coordinates at Downtown City Square `[0, 0, 0]` (lat: `48.7775`, lon: `-123.6998`) with exact scales of 73351 m/deg lon and 111319 m/deg lat.
+- Created `geoAnchors.test.js` validating conversion accuracy within a 15cm margin of rounding error for all pre-declared anchors.
+- Confirmed that no road, landmark, spawner, or player spawn coordinates have been moved yet.
+- Bounding box static wall collisions remain blocked and un-implemented until the map geometry is stabilized.
+
+## 2026-05-29 - approvedMapLayout Approved 1:1 Map Dataset Implemented
+
+- Created the `approvedMapLayout.js` module defining the 1:1 anchor registry, progression routes, and spawner zones.
+- Anchors and routes are calculated programmatically using `convertToLocalMeters` to guarantee mathematical consistency.
+- Pre-defined the Blue, Orange, and Pink routes; any route segment lacking OSM/GPX data is explicitly flagged as `needsVerification: true` and `sourceStatus: 'placeholder'`.
+- Created `approvedMapLayout.test.js` verifying schema validation, conversion tolerances, and placeholder flags.
+- Confirmed that the new layout dataset is strictly data-only and has not been wired into active game rendering yet.
+- Bounding box static wall collisions remain blocked.
