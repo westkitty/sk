@@ -19,7 +19,7 @@ export default function MapLabScene() {
           camera={{ position: [0, 2450, 0], zoom: 0.16, near: 0.1, far: 6000 }}
           gl={{ antialias: true, powerPreference: 'high-performance' }}
         >
-          <color attach="background" args={['#dce7ea']} />
+          <color attach="background" args={['#0b0f19']} />
           <ambientLight intensity={1.15} />
           <directionalLight position={[220, 420, 160]} intensity={1.4} />
           <MapLabPlanningGeometry />
