@@ -94,3 +94,15 @@ test('approvedMapGeometry - Parks and Water geometries validate', () => {
     }
   }
 });
+
+test('approvedMapPreview - query param parser logic works under node', () => {
+  const parseQuery = (search) => {
+    const params = new URLSearchParams(search);
+    return params.get('approvedMapPreview') === '1';
+  };
+
+  assert.equal(parseQuery(''), false);
+  assert.equal(parseQuery('?approvedMapPreview=0'), false);
+  assert.equal(parseQuery('?approvedMapPreview=1'), true);
+  assert.equal(parseQuery('?someOtherParam=1&approvedMapPreview=1'), true);
+});

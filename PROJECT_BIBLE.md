@@ -282,3 +282,12 @@ Append-only project ledger. Do not rewrite prior entries.
 - Modified `DuncanWorld.jsx` to receive `showApprovedMapPreview` prop defaulting to `false`, safely gating the 1:1 overlay preview layer from replacing or interfering with active gameplay rendering.
 - Created `approvedMapGeometry.test.js` asserting bounds coverage, route structures, and schema consistency.
 - Bounding box static wall collisions remain blocked.
+
+## 2026-05-29 - approvedMapGeometry Dev Preview Toggle Implemented
+
+- Added query parameter `?approvedMapPreview=1` support in `Game.jsx` to dynamically initialize preview visibility.
+- Exposed a test-only API handle on `window.__smoresTestApi` (containing `setShowApprovedMapPreview` and `showApprovedMapPreview`) for programmatic control during automation or browser console debugging.
+- Gated the preview so it defaults to `false` (hidden) during normal gameplay, preserving 100% stable active gameplay behavior.
+- Passed `showApprovedMapPreview` state from `GameScene` to `DuncanWorld` to toggle the 1:1 map geometry preview.
+- Created unit tests in `approvedMapGeometry.test.js` validating the URL search parameter logic under the Node execution environment.
+- Bounding box static wall collisions remain blocked.

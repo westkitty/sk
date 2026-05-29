@@ -121,6 +121,26 @@ function GameScene({ playerRef, itemsRef, spatialHashRef, inputRef, audioRef, ve
   const routeProgressRef = useRef(createRouteProgressState(YELLOW_FOOTPRINT_ROUTE));
   const [routeVersion, setRouteVersion] = useState(0);
 
+  const [showApprovedMapPreview, setShowApprovedMapPreview] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    const params = new URLSearchParams(window.location.search);
+    return params.get('approvedMapPreview') === '1';
+  });
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      window.__smoresTestApi = {
+        setShowApprovedMapPreview,
+        showApprovedMapPreview
+      };
+    }
+    return () => {
+      if (typeof window !== 'undefined') {
+        delete window.__smoresTestApi;
+      }
+    };
+  }, [showApprovedMapPreview]);
+
   useFrame((state, dt) => {
     const player = playerRef.current;
     if (devMode) {
@@ -158,7 +178,7 @@ function GameScene({ playerRef, itemsRef, spatialHashRef, inputRef, audioRef, ve
 
   return (
     <>
-      <DuncanWorld />
+      <DuncanWorld showApprovedMapPreview={showApprovedMapPreview} />
       <RouteMarkers route={YELLOW_FOOTPRINT_ROUTE} progressState={routeProgressRef} version={routeVersion} />
       <MovingTraffic
         playerRef={playerRef}
