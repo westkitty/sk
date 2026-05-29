@@ -19,15 +19,17 @@ import McAdamPark from './landmarks/McAdamPark.jsx';
 import RailwayPark from './landmarks/RailwayPark.jsx';
 import EnvironmentalDetails from './landmarks/EnvironmentalDetails.jsx';
 import { makeTerrainTexture } from './proceduralTextures.js';
+import ApprovedMapPreview from './ApprovedMapPreview.jsx';
 
 const roadMaterial = new THREE.MeshStandardMaterial({ color: COLORS.asphalt, roughness: 0.92, map: makeTerrainTexture('asphalt') });
 const gravelMaterial = new THREE.MeshStandardMaterial({ color: '#caa582', roughness: 0.88, map: makeTerrainTexture('gravel') });
 const sidewalkMaterial = new THREE.MeshStandardMaterial({ color: COLORS.sidewalk, roughness: 0.86, map: makeTerrainTexture('sidewalk') });
 const lineMaterial = new THREE.MeshStandardMaterial({ color: '#e5dfc9', roughness: 0.7 });
 
-export default function DuncanWorld() {
+export default function DuncanWorld({ showApprovedMapPreview = false }) {
   return (
     <group name="duncan-north-cowichan-world">
+      {showApprovedMapPreview && <ApprovedMapPreview />}
       <Geography />
       <RoadNetwork />
       <Townhouses />

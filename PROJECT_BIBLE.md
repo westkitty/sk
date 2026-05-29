@@ -272,3 +272,13 @@ Append-only project ledger. Do not rewrite prior entries.
 - Created `approvedMapLayout.test.js` verifying schema validation, conversion tolerances, and placeholder flags.
 - Confirmed that the new layout dataset is strictly data-only and has not been wired into active game rendering yet.
 - Bounding box static wall collisions remain blocked.
+
+## 2026-05-29 - approvedMapGeometry Approved 1:1 Map Geometry Scaffold Implemented
+
+- Created `approvedMapGeometry.js` defining the full 1:1 playable boundary box corners, road centerlines, progression route polylines, landmark footprints, park polygons, and water shapes programmatically georeferenced through `convertToLocalMeters`.
+- Configured routes and centerlines covering the entire continuous Stoneridge Road duplex spawn down Lakes Road descent to Downtown Duncan.
+- Route segments lacking OSM data are explicitly marked as `sourceStatus: 'placeholder'` and `needsVerification: true`.
+- Created `ApprovedMapPreview.jsx` component visualizing the 1:1 boundary borders, roads, colored progression route trails, and landmark footprints in transparent 3D previews using low-cost React Three Fiber meshes.
+- Modified `DuncanWorld.jsx` to receive `showApprovedMapPreview` prop defaulting to `false`, safely gating the 1:1 overlay preview layer from replacing or interfering with active gameplay rendering.
+- Created `approvedMapGeometry.test.js` asserting bounds coverage, route structures, and schema consistency.
+- Bounding box static wall collisions remain blocked.
