@@ -37,6 +37,67 @@ button {
   inset: 0;
 }
 
+.maplab-shell {
+  background: #dce7ea;
+}
+
+.maplab-hud {
+  position: absolute;
+  z-index: 20;
+  top: 16px;
+  left: 16px;
+  width: min(390px, calc(100vw - 32px));
+  padding: 14px;
+  border: 1px solid rgba(19, 32, 43, 0.18);
+  border-radius: 8px;
+  background: rgba(246, 243, 232, 0.92);
+  box-shadow: 0 16px 38px rgba(26, 39, 48, 0.18);
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+
+.maplab-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #17202a;
+  color: #f8f3df;
+  font-size: 14px;
+  font-weight: 850;
+}
+
+.maplab-hud dl {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+}
+
+.maplab-hud dl div {
+  display: grid;
+  grid-template-columns: 88px 1fr;
+  gap: 10px;
+  align-items: baseline;
+}
+
+.maplab-hud dt {
+  color: #4b5563;
+  font-size: 11px;
+  font-weight: 850;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.maplab-hud dd {
+  margin: 0;
+  color: #1f2937;
+  font-size: 13px;
+  line-height: 1.32;
+  font-weight: 680;
+  overflow-wrap: anywhere;
+}
+
 .title-screen {
   position: absolute;
   inset: 0;

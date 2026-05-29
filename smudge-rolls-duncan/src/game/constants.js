@@ -1,4 +1,4 @@
-export const GAME_TITLE = 'Smudge Rolls Duncan';
+export const GAME_TITLE = "S'mores'Katamari";
 
 export const WORLD_SCALE_NOTE = 'One Three.js unit is treated as one meter, with selected roads compressed for gameplay.';
 

@@ -1,4 +1,4 @@
-# Smudge Rolls Duncan
+# S'mores'Katamari
 
 A local, offline-at-runtime Katamari-style 3D game built with Vite, React, Three.js, `@react-three/fiber`, and `@react-three/drei`.
 

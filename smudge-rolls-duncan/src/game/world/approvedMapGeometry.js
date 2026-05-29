@@ -14,6 +14,12 @@ function makePolyline(coords) {
   });
 }
 
+const PLACEHOLDER_SOURCE = {
+  sourceStatus: 'placeholder',
+  needsVerification: true,
+  sourceNote: 'Approved map scaffold geometry; verify against OSM, GeoJSON, GPX, or survey-grade source before treating as sourced.'
+};
+
 // 1. Playable Bounds
 const nwLocal = convertToLocalMeters(BOUNDS_GEO.nw.lat, BOUNDS_GEO.nw.lon);
 const seLocal = convertToLocalMeters(BOUNDS_GEO.se.lat, BOUNDS_GEO.se.lon);
@@ -28,7 +34,9 @@ export const APPROVED_PLAYABLE_BOUNDS = {
     [seLocal.x, nwLocal.z], // NE
     [seLocal.x, seLocal.z], // SE
     [nwLocal.x, seLocal.z]  // SW
-  ]
+  ],
+  ...PLACEHOLDER_SOURCE,
+  gameplayRole: 'approved_map_boundary'
 };
 
 // 2. Approved Road Centerlines
@@ -36,6 +44,8 @@ export const APPROVED_ROAD_CENTERLINES = [
   {
     id: 'rd_stoneridge',
     label: 'Stoneridge Road',
+    ...PLACEHOLDER_SOURCE,
+    gameplayRole: 'spawn_approach_road',
     width: 8,
     isGravel: false,
     points: makePolyline([
@@ -46,6 +56,8 @@ export const APPROVED_ROAD_CENTERLINES = [
   {
     id: 'rd_lakes_north',
     label: 'Lakes Road (North segment)',
+    ...PLACEHOLDER_SOURCE,
+    gameplayRole: 'route_connector_road',
     width: 10,
     isGravel: false,
     points: makePolyline([
@@ -56,6 +68,8 @@ export const APPROVED_ROAD_CENTERLINES = [
   {
     id: 'rd_lakes_south',
     label: 'Lakes Road (South segment)',
+    ...PLACEHOLDER_SOURCE,
+    gameplayRole: 'route_connector_road',
     width: 10,
     isGravel: false,
     points: makePolyline([
@@ -66,6 +80,8 @@ export const APPROVED_ROAD_CENTERLINES = [
   {
     id: 'rd_ingram',
     label: 'Ingram Street',
+    ...PLACEHOLDER_SOURCE,
+    gameplayRole: 'downtown_access_road',
     width: 9,
     isGravel: false,
     points: makePolyline([
@@ -76,6 +92,8 @@ export const APPROVED_ROAD_CENTERLINES = [
   {
     id: 'rd_canada_ave',
     label: 'Canada Avenue',
+    ...PLACEHOLDER_SOURCE,
+    gameplayRole: 'downtown_access_road',
     width: 11,
     isGravel: false,
     points: makePolyline([
@@ -87,6 +105,8 @@ export const APPROVED_ROAD_CENTERLINES = [
   {
     id: 'rd_station_st',
     label: 'Station Street',
+    ...PLACEHOLDER_SOURCE,
+    gameplayRole: 'downtown_core_road',
     width: 10,
     isGravel: false,
     points: makePolyline([
@@ -97,6 +117,8 @@ export const APPROVED_ROAD_CENTERLINES = [
   {
     id: 'rd_craig_st',
     label: 'Craig Street',
+    ...PLACEHOLDER_SOURCE,
+    gameplayRole: 'downtown_core_road',
     width: 9,
     isGravel: false,
     points: makePolyline([
@@ -107,6 +129,8 @@ export const APPROVED_ROAD_CENTERLINES = [
   {
     id: 'rd_kenneth_st',
     label: 'Kenneth Street',
+    ...PLACEHOLDER_SOURCE,
+    gameplayRole: 'downtown_core_road',
     width: 9,
     isGravel: false,
     points: makePolyline([
@@ -124,6 +148,8 @@ export const APPROVED_ROUTE_POLYLINES = {
     label: 'Blue Residential / Nature Escape Trail',
     sourceStatus: 'placeholder',
     needsVerification: true,
+    sourceNote: PLACEHOLDER_SOURCE.sourceNote,
+    gameplayRole: 'early_route_band',
     points: makePolyline([
       [48.7928, -123.7158], // Stoneridge Duplex spawn
       [48.7928, -123.7130], // Stoneridge to Lakes Road
@@ -137,6 +163,8 @@ export const APPROVED_ROUTE_POLYLINES = {
     label: 'Orange Civic / Athletic Hub Loop',
     sourceStatus: 'placeholder',
     needsVerification: true,
+    sourceNote: PLACEHOLDER_SOURCE.sourceNote,
+    gameplayRole: 'mid_route_band',
     points: makePolyline([
       [48.77806, -123.70694], // Train Station
       [48.7834, -123.7026],   // Giant Hockey Stick / CCC
@@ -149,6 +177,8 @@ export const APPROVED_ROUTE_POLYLINES = {
     label: 'Pink High-Density Downtown Grid',
     sourceStatus: 'placeholder',
     needsVerification: true,
+    sourceNote: PLACEHOLDER_SOURCE.sourceNote,
+    gameplayRole: 'downtown_route_band',
     points: makePolyline([
       [48.77806, -123.70694], // Train station start
       [48.7775, -123.7070],   // Canada Ave & Station St
@@ -163,6 +193,7 @@ export const APPROVED_LANDMARK_FOOTPRINTS = [
     id: 'stoneridge_duplex',
     label: 'Smudge\'s Stoneridge Duplex',
     type: 'building',
+    ...PLACEHOLDER_SOURCE,
     center: makePolyline([[48.7928, -123.7158]])[0],
     size: [24, 18], // width, depth in meters
     gameplayRole: 'player_spawn'
@@ -171,6 +202,7 @@ export const APPROVED_LANDMARK_FOOTPRINTS = [
     id: 'community_centre',
     label: 'Cowichan Community Centre',
     type: 'building',
+    ...PLACEHOLDER_SOURCE,
     center: makePolyline([[48.783527, -123.702685]])[0],
     size: [60, 50],
     gameplayRole: 'mid_game_hub'
@@ -179,6 +211,7 @@ export const APPROVED_LANDMARK_FOOTPRINTS = [
     id: 'giant_hockey_stick',
     label: 'World\'s Largest Hockey Stick and Puck',
     type: 'landmark',
+    ...PLACEHOLDER_SOURCE,
     center: makePolyline([[48.7834, -123.7026]])[0],
     size: [45, 5],
     gameplayRole: 'iconic_spawner'
@@ -187,6 +220,7 @@ export const APPROVED_LANDMARK_FOOTPRINTS = [
     id: 'train_station',
     label: 'E&N Duncan Train Station / Museum',
     type: 'building',
+    ...PLACEHOLDER_SOURCE,
     center: makePolyline([[48.77806, -123.70694]])[0],
     size: [20, 15],
     gameplayRole: 'downtown_entrance'
@@ -195,6 +229,7 @@ export const APPROVED_LANDMARK_FOOTPRINTS = [
     id: 'duncan_garage',
     label: 'Duncan Garage Cafe and Bakery',
     type: 'building',
+    ...PLACEHOLDER_SOURCE,
     center: makePolyline([[48.7791, -123.7044]])[0],
     size: [15, 20],
     gameplayRole: 'downtown_cafestore'
@@ -203,6 +238,7 @@ export const APPROVED_LANDMARK_FOOTPRINTS = [
     id: 'city_square',
     label: 'Downtown Farmers\' Market / City Square',
     type: 'plaza',
+    ...PLACEHOLDER_SOURCE,
     center: makePolyline([[48.7775, -123.6998]])[0],
     size: [40, 40],
     gameplayRole: 'victory_market_core'
@@ -214,6 +250,7 @@ export const APPROVED_PARK_POLYGONS = [
   {
     id: 'charles_hoey_park',
     label: 'Charles Hoey Park',
+    ...PLACEHOLDER_SOURCE,
     points: makePolyline([
       [48.7780, -123.7065],
       [48.7780, -123.7060],
@@ -229,6 +266,7 @@ export const APPROVED_WATER_POLYGONS = [
   {
     id: 'cowichan_river_segment',
     label: 'Cowichan River South Boundary',
+    ...PLACEHOLDER_SOURCE,
     points: makePolyline([
       [48.7695, -123.7220],
       [48.7695, -123.6880],

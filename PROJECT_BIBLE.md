@@ -291,3 +291,13 @@ Append-only project ledger. Do not rewrite prior entries.
 - Passed `showApprovedMapPreview` state from `GameScene` to `DuncanWorld` to toggle the 1:1 map geometry preview.
 - Created unit tests in `approvedMapGeometry.test.js` validating the URL search parameter logic under the Node execution environment.
 - Bounding box static wall collisions remain blocked.
+
+## 2026-05-29 - Clean Map Lab Rebuild Scene Started
+
+- Added isolated `?mapLab=1` mode for `S'mores'Katamari Map Lab` before normal gameplay systems are constructed.
+- Map Lab renders its own clean planning scene and HUD only; it does not mount `DuncanWorld`, route markers, moving traffic, player, touch controls, collectibles, or item spawners.
+- Acquired raw Overpass OpenStreetMap JSON for the approved Stoneridge-to-Downtown bounding box at `src/game/maplab/source/approved-map-overpass.json`.
+- Added Map Lab data groups for bounds, blue/orange/pink routes, road/trail skeleton, water, parks, landmark anchors, and zones with `sourceStatus`, `needsVerification`, `sourceNote`, and `gameplayRole` metadata on each group.
+- Marked geometry that is not directly traceable to the acquired OpenStreetMap data as placeholder, including Stoneridge house/road and several approved landmark footprints.
+- Corrected safe user-facing legacy `Smudge Rolls Duncan` labels to `S'mores'Katamari` in app title/HUD constants and top-level app docs.
+- Verified normal gameplay remains the default route and Map Lab browser verification shows the clean lab scene without the old gameplay world.

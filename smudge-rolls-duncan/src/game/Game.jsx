@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import TitleScreen from './ui/TitleScreen.jsx';
 import TouchControls from './ui/TouchControls.jsx';
 import HUD from './ui/HUD.jsx';
+import MapLabScene from './maplab/MapLabScene.jsx';
+import { isMapLabEnabled } from './maplab/mapLabData.js';
 import DuncanWorld from './world/DuncanWorld.jsx';
 import MovingTraffic from './world/MovingTraffic.jsx';
 import RouteMarkers from './world/RouteMarkers.jsx';
@@ -23,6 +25,10 @@ import { getMoveVector, useKeyboardInput } from './player/controls.js';
 import { AudioEngine, SOUNDTRACK } from './audio/audioEngine.js';
 
 export default function Game() {
+  if (typeof window !== 'undefined' && isMapLabEnabled(window.location.search)) {
+    return <MapLabScene />;
+  }
+
   const generatedItems = useMemo(() => generateCollectibles(), []);
   const itemsRef = useRef(generatedItems);
   const playerRef = useRef(createPlayerState());
