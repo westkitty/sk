@@ -32,7 +32,7 @@ export default function CameraRig({ playerRef, enabled = true }) {
       .addScaledVector(up, height)
       .add(side);
 
-    const alpha = 1 - Math.exp(-dt * 5.8);
+    const alpha = 1 - Math.exp(-dt * 7.2);
     camera.position.lerp(desired, alpha);
     camera.lookAt(lookAt);
   });

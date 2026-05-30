@@ -1,9 +1,10 @@
 import fs from 'fs';
 import path from 'path';
+import { execSync } from 'child_process';
 import { OSM_DUNCAN_LAYOUT } from '../../smudge-rolls-duncan/src/game/world/generated/osmDuncanLayout.js';
 
 function generateReport() {
-  console.log('Generating OSM Visual QA HTML Dashboard...');
+  console.log('Generating Advanced OSM Visual QA HTML Dashboard...');
 
   const boxes = OSM_DUNCAN_LAYOUT.staticColliderBoxes || [];
   const roads = OSM_DUNCAN_LAYOUT.roadWaypoints || [];
@@ -52,6 +53,33 @@ function generateReport() {
 
   const avgArea = boxes.length > 0 ? totalArea / boxes.length : 0;
 
+  // Retrieve current Git commit hash
+  let commitHash = 'unknown';
+  try {
+    commitHash = execSync('git rev-parse --short HEAD', { encoding: 'utf-8' }).trim();
+  } catch (e) {}
+
+  // Check screenshot presence on local disk
+  const screenshotNames = [
+    '01-spawn-overhead.png',
+    '02-downtown-overhead.png',
+    '03-station-overhead.png',
+    '04-market-overhead.png',
+    '05-landmark-overhead.png',
+    '06-osm-overview-overhead.png'
+  ];
+
+  const screenshotDir = '/tmp/smores-osm-stage4';
+  const screenshotsStatus = screenshotNames.map((name) => {
+    const fullPath = path.join(screenshotDir, name);
+    const exists = fs.existsSync(fullPath);
+    return { name, exists, relativePath: `../smores-osm-stage4/${name}` };
+  });
+
+  // Check if all are present
+  const allPresent = screenshotsStatus.every((s) => s.exists);
+  const visualClassification = allPresent ? 'GOOD' : 'PARTIAL';
+
   // Render Table Rows
   const tableRows = top10.map((box, index) => `
     <tr>
@@ -63,13 +91,36 @@ function generateReport() {
     </tr>
   `).join('');
 
+  // Render Screenshots Grid & Checklist
+  const checklistHtml = screenshotsStatus.map((s) => `
+    <div class="chk-item ${s.exists ? 'chk-present' : 'chk-missing'}">
+      <span class="chk-icon">${s.exists ? '✓' : '✗'}</span>
+      <span class="chk-name">${s.name}</span>
+      <span class="chk-status">${s.exists ? 'PRESENT' : 'MISSING'}</span>
+    </div>
+  `).join('');
+
+  const gridHtml = screenshotsStatus.map((s) => `
+    <div class="grid-card">
+      <div class="grid-card-title">${s.name}</div>
+      ${s.exists
+        ? `<img class="grid-img" src="${s.relativePath}" alt="${s.name}" />`
+        : `<div class="grid-card-placeholder">
+             <div class="placeholder-icon">📷</div>
+             <div>Awaiting visual capture</div>
+             <div style="font-size:0.75rem; color:var(--text-slate); margin-top:4px;">Expected under /tmp/smores-osm-stage4/</div>
+           </div>`
+      }
+    </div>
+  `).join('');
+
   // HTML content
   const htmlContent = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>OSM Visual QA Dashboard - Project S'mores Katamari</title>
+  <title>Advanced OSM Visual QA Dashboard - Project S'mores Katamari</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -84,6 +135,8 @@ function generateReport() {
       --cyan-light: #22d3ee;
       --magenta: #d946ef;
       --yellow: #eab308;
+      --green: #10b981;
+      --red: #ef4444;
       --border: rgba(255, 255, 255, 0.08);
       --glass: rgba(15, 23, 42, 0.6);
     }
@@ -103,7 +156,7 @@ function generateReport() {
     }
 
     .container {
-      max-width: 1100px;
+      max-width: 1200px;
       margin: 0 auto;
     }
 
@@ -134,6 +187,12 @@ function generateReport() {
       font-weight: 300;
     }
 
+    .meta-badges {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
     .meta-badge {
       background: var(--bg-slate);
       border: 1px solid var(--border);
@@ -142,6 +201,23 @@ function generateReport() {
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.85rem;
       color: var(--cyan-light);
+    }
+
+    .classification-badge {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      color: var(--text-white);
+      letter-spacing: 0.05em;
+    }
+    .badge-good {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: var(--green);
+      color: #6ee7b7;
+    }
+    .badge-partial {
+      background: rgba(234, 179, 8, 0.2);
+      border-color: var(--yellow);
+      color: #fde047;
     }
 
     /* Stats Grid */
@@ -187,21 +263,21 @@ function generateReport() {
       font-family: 'JetBrains Mono', monospace;
     }
 
-    /* Grid Layout */
+    /* Layout Split */
     .dashboard-layout {
       display: grid;
-      grid-template-columns: 3fr 2fr;
+      grid-template-columns: 2fr 1fr;
       gap: 2rem;
       align-items: start;
     }
 
-    @media (max-width: 900px) {
+    @media (max-width: 950px) {
       .dashboard-layout {
         grid-template-columns: 1fr;
       }
     }
 
-    /* Cards */
+    /* Cards & Panels */
     .panel {
       background: var(--bg-slate);
       border: 1px solid var(--border);
@@ -230,6 +306,54 @@ function generateReport() {
       border-radius: 2px;
     }
 
+    /* Checklist */
+    .checklist-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .chk-item {
+      display: flex;
+      align-items: center;
+      padding: 0.75rem 1rem;
+      border-radius: 0.5rem;
+      font-size: 0.9rem;
+      font-family: 'JetBrains Mono', monospace;
+      border: 1px solid var(--border);
+    }
+
+    .chk-present {
+      background: rgba(16, 185, 129, 0.05);
+      border-color: rgba(16, 185, 129, 0.2);
+    }
+    .chk-missing {
+      background: rgba(239, 68, 68, 0.05);
+      border-color: rgba(239, 68, 68, 0.2);
+    }
+
+    .chk-icon {
+      font-weight: bold;
+      margin-right: 0.75rem;
+      font-size: 1.1rem;
+    }
+    .chk-present .chk-icon { color: var(--green); }
+    .chk-missing .chk-icon { color: var(--red); }
+
+    .chk-name {
+      flex-grow: 1;
+      color: var(--text-white);
+    }
+
+    .chk-status {
+      font-size: 0.75rem;
+      font-weight: bold;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+    }
+    .chk-present .chk-status { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; }
+    .chk-missing .chk-status { background: rgba(239, 68, 68, 0.15); color: #fca5a5; }
+
     /* Tables */
     table {
       width: 100%;
@@ -254,14 +378,9 @@ function generateReport() {
       vertical-align: middle;
     }
 
-    tr:hover td {
-      background-color: rgba(255,255,255,0.02);
-    }
-
     .cell-rank {
       font-weight: 800;
       color: var(--text-slate);
-      width: 30px;
     }
 
     .cell-id code {
@@ -283,87 +402,84 @@ function generateReport() {
       font-size: 0.8rem;
     }
 
-    /* Testing Guide & URL flags */
+    /* Visual Screenshot Grid */
+    .visual-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+
+    .grid-card {
+      background: var(--bg-slate);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .grid-card-title {
+      font-size: 0.85rem;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 0.5rem 1rem;
+      background: rgba(0,0,0,0.2);
+      border-bottom: 1px solid var(--border);
+      color: var(--text-slate);
+    }
+
+    .grid-img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      display: block;
+      border: 0;
+      background: #000;
+    }
+
+    .grid-card-placeholder {
+      height: 200px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      color: var(--text-slate);
+      font-size: 0.9rem;
+      background: rgba(0,0,0,0.15);
+      border: 2px dashed rgba(255,255,255,0.05);
+      padding: 1rem;
+    }
+
+    .placeholder-icon {
+      font-size: 2.2rem;
+      margin-bottom: 0.5rem;
+      opacity: 0.4;
+    }
+
+    /* Parameter Table */
     .param-list {
       display: flex;
       flex-direction: column;
-      gap: 1rem;
-    }
-
-    .param-item {
-      display: flex;
-      flex-direction: column;
-      gap: 0.25rem;
-      border-left: 3px solid var(--bg-slate-light);
-      padding-left: 0.75rem;
-    }
-
-    .param-item.enabled-cyan {
-      border-left-color: var(--cyan);
-    }
-    .param-item.enabled-magenta {
-      border-left-color: var(--magenta);
-    }
-    .param-item.enabled-yellow {
-      border-left-color: var(--yellow);
-    }
-
-    .param-name {
-      font-family: 'JetBrains Mono', monospace;
-      font-weight: 700;
-      font-size: 0.95rem;
-      color: var(--text-white);
-    }
-
-    .param-name span {
-      font-weight: 400;
-      font-size: 0.8rem;
-      color: var(--text-slate);
-    }
-
-    .param-desc {
-      font-size: 0.85rem;
-      color: var(--text-slate);
-    }
-
-    /* Instructions & URL Copy */
-    .copy-box {
-      background: var(--bg-dark);
-      border: 1px solid var(--border);
-      border-radius: 0.5rem;
-      padding: 1rem;
-      margin-top: 1rem;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.85rem;
-      position: relative;
-    }
-
-    .copy-label {
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--cyan-light);
-      margin-bottom: 0.5rem;
-      font-family: 'Outfit', sans-serif;
-    }
-
-    .copy-url {
-      color: #38bdf8;
-      word-break: break-all;
-    }
-
-    .step-list {
-      display: flex;
-      flex-direction: column;
       gap: 0.75rem;
-      font-size: 0.9rem;
-      color: #cbd5e1;
-      padding-left: 1.25rem;
-      margin-top: 0.75rem;
     }
 
-    .step-list li {
-      margin-bottom: 0.25rem;
+    .param-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      padding-bottom: 4px;
+    }
+
+    .param-label {
+      color: var(--text-slate);
+    }
+
+    .param-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+      color: var(--cyan-light);
     }
 
     .footer {
@@ -380,11 +496,14 @@ function generateReport() {
   <div class="container">
     <header>
       <div>
-        <h1>OSM Visual QA Dashboard</h1>
-        <div class="subtitle">Diagnostic validation for Downtown Duncan debug overlay</div>
+        <h1>Advanced OSM Visual QA Dashboard</h1>
+        <div class="subtitle">Phase 4 Visual Alignment and Calibration diagnostics</div>
       </div>
-      <div class="meta-badge">
-        source: ${OSM_DUNCAN_LAYOUT.metadata?.sourceFile || 'downtown_duncan.osm'}
+      <div class="meta-badges">
+        <div class="meta-badge">commit: ${commitHash}</div>
+        <div class="meta-badge classification-badge ${allPresent ? 'badge-good' : 'badge-partial'}">
+          classification: ${visualClassification}
+        </div>
       </div>
     </header>
 
@@ -398,7 +517,7 @@ function generateReport() {
       <div class="stat-card">
         <div class="stat-label">Road Waypoints</div>
         <div class="stat-value">${roads.length}</div>
-        <div class="stat-subtext">Yellow line segments</div>
+        <div class="stat-subtext">Yellow centerline paths</div>
       </div>
       <div class="stat-card">
         <div class="stat-label">Footprints (Outlines)</div>
@@ -412,10 +531,34 @@ function generateReport() {
       </div>
     </div>
 
-    <!-- Dashboard layout split -->
+    <!-- Main split layout -->
     <div class="dashboard-layout">
-      <!-- Left Column: Largest Buildings Table -->
+      <!-- Left Column: Geometry and Top Table -->
       <div>
+        <div class="panel">
+          <h2 class="panel-title">Authored World Configuration</h2>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem;">
+            <div>
+              <h3 style="font-size:0.95rem; color:var(--text-slate); margin-bottom:0.75rem;">Gameplay Parameters</h3>
+              <div class="param-list">
+                <div class="param-row"><span class="param-label">Acceleration:</span> <span class="param-value">12.5 m/s²</span></div>
+                <div class="param-row"><span class="param-label">Turn Smoothing:</span> <span class="param-value">15.5</span></div>
+                <div class="param-row"><span class="param-label">Collection Ratio:</span> <span class="param-value">0.92</span></div>
+                <div class="param-row"><span class="param-label">Camera Follow Rig:</span> <span class="param-value">7.2x</span></div>
+              </div>
+            </div>
+            <div>
+              <h3 style="font-size:0.95rem; color:var(--text-slate); margin-bottom:0.75rem;">Visual Parameters</h3>
+              <div class="param-list">
+                <div class="param-row"><span class="param-label">Clear Color:</span> <span class="param-value">#1a2436</span></div>
+                <div class="param-row"><span class="param-label">Fog Color:</span> <span class="param-value">#1a2436</span></div>
+                <div class="param-row"><span class="param-label">Status Override:</span> <span class="param-value">devMode only</span></div>
+                <div class="param-row"><span class="param-label">Reference Only:</span> <span class="param-value">True (no collision)</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div class="panel">
           <h2 class="panel-title">Largest Building Boxes by Footprint Area</h2>
           <table>
@@ -435,61 +578,40 @@ function generateReport() {
         </div>
       </div>
 
-      <!-- Right Column: QA testing URL flags and instructions -->
+      <!-- Right Column: QA Checklist & Active Calibration Controls -->
       <div>
         <div class="panel">
-          <h2 class="panel-title">Debug Query Parameters</h2>
-          <div class="param-list">
-            <div class="param-item enabled-cyan">
-              <div class="param-name">?osmDebug=1 <span>(Boolean)</span></div>
-              <div class="param-desc">Renders compiled teal wireframe box colliders for all buildings.</div>
-            </div>
-            <div class="param-item enabled-yellow">
-              <div class="param-name">?osmRoads=1 <span>(Boolean)</span></div>
-              <div class="param-desc">Renders yellow road centerline routes compiled from OSM highway data.</div>
-            </div>
-            <div class="param-item enabled-magenta">
-              <div class="param-name">?osmFootprints=1 <span>(Boolean)</span></div>
-              <div class="param-desc">Renders magenta outlines representing the raw parsed building footprint paths.</div>
-            </div>
-            <div class="param-item">
-              <div class="param-name">?osmStats=1 <span>(Boolean)</span></div>
-              <div class="param-desc">Displays a floating dark glassmorphic diagnostics HUD overlay in the top-right corner.</div>
-            </div>
-            <div class="param-item">
-              <div class="param-name">?osmLimit=[0-5000] <span>(Number, default 2500)</span></div>
-              <div class="param-desc">Clamps the total number of rendered building shapes for performance safety.</div>
-            </div>
-            <div class="param-item">
-              <div class="param-name">?osmOpacity=[0.05-0.8] <span>(Number, default 0.25)</span></div>
-              <div class="param-desc">Configures the visual opacity of wireframe building boxes.</div>
-            </div>
-            <div class="param-item">
-              <div class="param-name">?osmYOffset=[0.01-2.0] <span>(Number, default 0.15)</span></div>
-              <div class="param-desc">Sets the vertical offset above the terrain layer for roads and footprint lines.</div>
-            </div>
+          <h2 class="panel-title">Bookmark Screenshot Checklist</h2>
+          <div class="checklist-wrap">
+            ${checklistHtml}
           </div>
         </div>
 
         <div class="panel">
-          <h2 class="panel-title">Local QA Testing Process</h2>
-          <ol class="step-list">
-            <li>Ensure the local dev server is running (e.g. <code>npm run dev</code>).</li>
-            <li>Copy and open the diagnostic URL below in your web browser.</li>
-            <li>Navigate to the secrets-unlocked menu or tap the star badges to trigger <strong>Dev Mode</strong>.</li>
-            <li>Use the tripled fly camera speed (<strong>WASD / mouse drag</strong>) to quickly glide through the world and audit the overlay center alignment relative to manually authored buildings.</li>
-          </ol>
-
-          <div class="copy-box">
-            <div class="copy-label">Diagnostic URL (all debug layers active)</div>
-            <span class="copy-url">http://localhost:5173/?osmDebug=1&osmRoads=1&osmFootprints=1&osmStats=1</span>
+          <h2 class="panel-title">Calibration Parameters</h2>
+          <div class="param-list">
+            <div class="param-row"><span class="param-label">?osmOffsetX:</span> <span class="param-value">[-200, 200] (default: 0)</span></div>
+            <div class="param-row"><span class="param-label">?osmOffsetZ:</span> <span class="param-value">[-200, 200] (default: 0)</span></div>
+            <div class="param-row"><span class="param-label">?osmScale:</span> <span class="param-value">[0.5, 2.0] (default: 1.0)</span></div>
+            <div class="param-row"><span class="param-label">?osmRotateDeg:</span> <span class="param-value">[-180, 180] (default: 0)</span></div>
+          </div>
+          <div style="font-size:0.8rem; color:var(--text-slate); margin-top:1rem; line-height:1.4;">
+            Calibration transforms are computed dynamically on-the-fly and do not modify the static dataset.
           </div>
         </div>
       </div>
     </div>
 
+    <!-- Visual Screenshots Section -->
+    <div class="panel">
+      <h2 class="panel-title">Overhead Verification Screenshots</h2>
+      <div class="visual-grid">
+        ${gridHtml}
+      </div>
+    </div>
+
     <div class="footer">
-      <p>Project S'mores Katamari © 2026. Data extracted and compiled under Open Database License (ODbL).</p>
+      <p>Project S'mores Katamari © 2026. Data compiled under Open Database License (ODbL).</p>
     </div>
   </div>
 </body>
@@ -502,7 +624,7 @@ function generateReport() {
 
   const outputPath = path.join(outputDir, 'index.html');
   fs.writeFileSync(outputPath, htmlContent, 'utf-8');
-  console.log(`Visual QA HTML report dashboard successfully written to: ${outputPath}`);
+  console.log(`Advanced Visual QA HTML report dashboard successfully written to: ${outputPath}`);
 }
 
 generateReport();

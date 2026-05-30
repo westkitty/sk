@@ -66,3 +66,40 @@ test('combined query works perfectly', () => {
   assert.equal(settings.opacity, 0.4);
   assert.equal(settings.yOffset, 0.25);
 });
+
+test('calibration settings parse and clamp correctly', () => {
+  // Test defaults
+  const settingsDef = getOsmDebugSettings('');
+  assert.equal(settingsDef.offsetX, 0);
+  assert.equal(settingsDef.offsetZ, 0);
+  assert.equal(settingsDef.scale, 1.0);
+  assert.equal(settingsDef.rotateDeg, 0);
+
+  // Test custom values within bounds
+  const settingsVal = getOsmDebugSettings('?osmOffsetX=10.5&osmOffsetZ=-22.3&osmScale=1.15&osmRotateDeg=45');
+  assert.equal(settingsVal.offsetX, 10.5);
+  assert.equal(settingsVal.offsetZ, -22.3);
+  assert.equal(settingsVal.scale, 1.15);
+  assert.equal(settingsVal.rotateDeg, 45);
+
+  // Test clamp minimum bounds
+  const settingsMin = getOsmDebugSettings('?osmOffsetX=-300&osmOffsetZ=-500&osmScale=0.1&osmRotateDeg=-200');
+  assert.equal(settingsMin.offsetX, -200);
+  assert.equal(settingsMin.offsetZ, -200);
+  assert.equal(settingsMin.scale, 0.5);
+  assert.equal(settingsMin.rotateDeg, -180);
+
+  // Test clamp maximum bounds
+  const settingsMax = getOsmDebugSettings('?osmOffsetX=400&osmOffsetZ=600&osmScale=3.5&osmRotateDeg=270');
+  assert.equal(settingsMax.offsetX, 200);
+  assert.equal(settingsMax.offsetZ, 200);
+  assert.equal(settingsMax.scale, 2.0);
+  assert.equal(settingsMax.rotateDeg, 180);
+
+  // Test invalid entries fall back safely
+  const settingsInvalid = getOsmDebugSettings('?osmOffsetX=abc&osmOffsetZ=xyz&osmScale=foo&osmRotateDeg=bar');
+  assert.equal(settingsInvalid.offsetX, 0);
+  assert.equal(settingsInvalid.offsetZ, 0);
+  assert.equal(settingsInvalid.scale, 1.0);
+  assert.equal(settingsInvalid.rotateDeg, 0);
+});

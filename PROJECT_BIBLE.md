@@ -376,3 +376,24 @@ Append-only project ledger. Do not rewrite prior entries.
 - Created [writeOsmQaReport.js](file:///Users/andrew/Smores_Katamari/tools/osm/writeOsmQaReport.js) rendering a premium HTML diagnostics dashboard at `/tmp/smores-osm-visual-qa/index.html`.
 - Verified all 8 parser unit tests and the production client Vite build successfully.
 
+## 2026-05-30 - Developer OSM Calibration, Dev Bookmarks, and Gameplay Feel Upgrades Completed
+
+- Created a new feature branch `feature/osm-calibration-bookmarks-gameplay-pass` branched from `main`.
+- Implemented visual background and fog adjustments in [Game.jsx](file:///Users/andrew/Smores_Katamari/smudge-rolls-duncan/src/game/Game.jsx) to deep navy twilight color `#1a2436` for high contrast overlay readability.
+- Added non-destructive runtime calibration controls by parsing `osmOffsetX`, `osmOffsetZ`, `osmScale`, and `osmRotateDeg` in [osmDebugSettings.js](file:///Users/andrew/Smores_Katamari/smudge-rolls-duncan/src/game/debug/osmDebugSettings.js) with boundary clamping.
+- Extended unit tests in [osmDebugSettings.test.js](file:///Users/andrew/Smores_Katamari/smudge-rolls-duncan/src/game/debug/osmDebugSettings.test.js) validating calibration settings (9/9 passing).
+- Patched [OsmDebugLayer.jsx](file:///Users/andrew/Smores_Katamari/smudge-rolls-duncan/src/game/world/OsmDebugLayer.jsx) to dynamically apply visual transformations to building boxes, road centerlines, and footprint loop meshes inside memoized render blocks without mutating source arrays.
+- Created bookmarks module [cameraBookmarks.js](file:///Users/andrew/Smores_Katamari/smudge-rolls-duncan/src/game/devMode/cameraBookmarks.js) defining 6 named overhead map-reading vantages for rapid QA.
+- Integrated bookmark snapped jumps Digit1 through Digit6 into [FreeFlyCamera.jsx](file:///Users/andrew/Smores_Katamari/smudge-rolls-duncan/src/game/player/FreeFlyCamera.jsx) with euler state synchronizations, avoiding visual snapping during subsequent mouse drags.
+- Added a compact visible DevMode active bookmark indicator row directly inside the top-right overlay stats HUD.
+- Created [osm-qa-workflow.md](file:///Users/andrew/Smores_Katamari/docs/osm-qa-workflow.md) standardizing quality assurance workflow rules and from-above screenshot conventions under `/tmp/smores-osm-stage4/`.
+- Upgraded HTML visual report compiler [writeOsmQaReport.js](file:///Users/andrew/Smores_Katamari/tools/osm/writeOsmQaReport.js) to dynamically check for local bookmark screenshots on disk, displaying checklist progress and custom calibration offsets.
+- Implemented a modest, semantically proved set of gameplay feel tweaks in [constants.js](file:///Users/andrew/Smores_Katamari/smudge-rolls-duncan/src/game/constants.js) and [cameraRig.js](file:///Users/andrew/Smores_Katamari/smudge-rolls-duncan/src/game/player/cameraRig.js):
+  - Responsive acceleration: Increased `ACCELERATION` from `10.2` to `12.5` m/s².
+  - Steering control: Increased `TURN_SMOOTHING` from `12` to `15.5`.
+  - Tighter camera tracking: Increased lerp coefficient multiplier from `5.8` to `7.2`.
+  - Scale collection: Increased `COLLECTION_RATIO` from `0.82` to `0.92` to dramatically mitigate early-game collision snagging and make gathering feel smooth.
+- Verified that all 32 unit tests pass successfully under Node, Vite compiles bundle cleanly, and the worktree has only the intended staged changes.
+- Confirmed that protected directories `incoming_assets/` and `smudge_model/` remained untracked and unstaged.
+
+

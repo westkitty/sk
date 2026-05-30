@@ -36,6 +36,46 @@ export function getOsmDebugSettings(search = '') {
     }
   }
 
+  // Parse offsetX (clamp to [-200, 200], default 0)
+  let offsetX = 0;
+  const offsetXStr = params.get('osmOffsetX');
+  if (offsetXStr !== null) {
+    const val = parseFloat(offsetXStr);
+    if (!isNaN(val)) {
+      offsetX = Math.max(-200, Math.min(200, val));
+    }
+  }
+
+  // Parse offsetZ (clamp to [-200, 200], default 0)
+  let offsetZ = 0;
+  const offsetZStr = params.get('osmOffsetZ');
+  if (offsetZStr !== null) {
+    const val = parseFloat(offsetZStr);
+    if (!isNaN(val)) {
+      offsetZ = Math.max(-200, Math.min(200, val));
+    }
+  }
+
+  // Parse scale (clamp to [0.5, 2.0], default 1.0)
+  let scale = 1.0;
+  const scaleStr = params.get('osmScale');
+  if (scaleStr !== null) {
+    const val = parseFloat(scaleStr);
+    if (!isNaN(val)) {
+      scale = Math.max(0.5, Math.min(2.0, val));
+    }
+  }
+
+  // Parse rotateDeg (clamp to [-180, 180], default 0)
+  let rotateDeg = 0;
+  const rotateDegStr = params.get('osmRotateDeg');
+  if (rotateDegStr !== null) {
+    const val = parseFloat(rotateDegStr);
+    if (!isNaN(val)) {
+      rotateDeg = Math.max(-180, Math.min(180, val));
+    }
+  }
+
   return {
     showBuildings: osmDebug,
     showRoads: osmRoads,
@@ -43,6 +83,10 @@ export function getOsmDebugSettings(search = '') {
     showStats: osmStats,
     limit,
     opacity,
-    yOffset
+    yOffset,
+    offsetX,
+    offsetZ,
+    scale,
+    rotateDeg
   };
 }

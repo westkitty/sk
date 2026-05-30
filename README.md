@@ -58,6 +58,28 @@ Diagnostic and analysis reports are compiled to local QA artifacts:
 - `/tmp/smores-osm-visual-qa/osm-layout-analysis.txt`
 - `/tmp/smores-osm-visual-qa/index.html`
 
+## DevMode Camera Bookmarks
+
+For rapid quality assurance mapping, the developer FreeFly camera supports named teleport bookmarks.
+
+When DevMode is active, use keys `1` to `6` to instantly teleport the camera to name landmarks:
+- Key `1`: Stoneridge Spawn starting cul-de-sac
+- Key `2`: Downtown core crossroads
+- Key `3`: Historical Railway Station
+- Key `4`: Duncan Garage Cafe / Farmers Market
+- Key `5`: Giant Hockey Stick
+- Key `6`: Playspace boundary overview (from above)
+
+All visual QA passes require capturing overhead from-above screenshots from each bookmark to `/tmp/smores-osm-stage4/`. Refer to `docs/osm-qa-workflow.md` for details.
+
+## Gameplay Feel Tweaks
+
+The gameplay rolling feel has been tuned dynamically inside semantic physics structures:
+- **Responsive Acceleration**: Increased `ACCELERATION` from `10.2` to `12.5` m/s² for immediate key down feedback.
+- **Tighter Steering**: Increased `TURN_SMOOTHING` from `12` to `15.5` to steer tightly around corners.
+- **Smooth Camera Tracking**: Raised lerp coefficient to `7.2` in `cameraRig.js` to reduce visual lag during dynamic rolling.
+- **Forgiving Collection Bounds**: Raised `COLLECTION_RATIO` from `0.82` to `0.92` to dramatically mitigate early-game collision snagging.
+
 ## Planning Rule
 
 Future mechanics should adapt the existing level sections rather than inventing a new map. Every mechanic needs a prepared physical space: lane width, approach route, pickup density, obstacle language, state logic, recovery behavior, and a visual reason to exist.
