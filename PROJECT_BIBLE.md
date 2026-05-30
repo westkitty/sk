@@ -362,3 +362,17 @@ Append-only project ledger. Do not rewrite prior entries.
 - Verified that all 23 unit tests pass successfully under Node.
 - Confirmed that protected local directories `incoming_assets/` and `smudge_model/` remained strictly untracked, untouched, and unstaged.
 - Confirmed that no real-world geometry is promoted to kinematic physics, colliders, or active collision resolvers, keeping the procedural environment authoritative for gameplay.
+
+## 2026-05-30 - Developer OSM Debug Tooling & Dev Camera Upgrades Completed
+
+- Created a new feature branch `feature/osm-debug-tooling-and-dev-camera` Branched from `main`.
+- Developed URL-gated Settings Parser [osmDebugSettings.js](file:///Users/andrew/Smores_Katamari/smudge-rolls-duncan/src/game/debug/osmDebugSettings.js) mapping query parameters (`?osmDebug=1`, `?osmRoads=1`, `?osmFootprints=1`, `?osmStats=1`, clamp options `osmLimit`, `osmOpacity`, `osmYOffset`).
+- Added native Node unit tests [osmDebugSettings.test.js](file:///Users/andrew/Smores_Katamari/smudge-rolls-duncan/src/game/debug/osmDebugSettings.test.js) validating parser and clamping boundaries with 8/8 tests passing.
+- Developed a high-performance, single-draw-call visual component [OsmDebugLayer.jsx](file:///Users/andrew/Smores_Katamari/smudge-rolls-duncan/src/game/world/OsmDebugLayer.jsx) using `THREE.BufferGeometry` flat array layouts. Mapped roads to yellow (`#ffcc00`) and footprint paths to magenta (`#ff00ff`) using `settings.yOffset` as `y` coordinates to prevent per-frame recreation.
+- Integrated settings and `<OsmDebugLayer>` into [DuncanWorld.jsx](file:///Users/andrew/Smores_Katamari/smudge-rolls-duncan/src/game/world/DuncanWorld.jsx) and [Game.jsx](file:///Users/andrew/Smores_Katamari/smudge-rolls-duncan/src/game/Game.jsx).
+- Mounted a sleek, glassmorphic floating DOM stats overlay panel at `top-right` under the Dev Mode indicator (not overlapping normal gameplay HUD) when `osmStats=1` displaying parsed counts, clamps, and diagnostic reference warnings.
+- Tripled `FreeFlyCamera.jsx` free fly speed using named constant `FREE_FLY_BASE_SPEED = 42` to expedite developer navigation.
+- Created analysis script [analyzeOsmLayout.js](file:///Users/andrew/Smores_Katamari/tools/osm/analyzeOsmLayout.js) reporting the top 10 buildings by footprint area (not volume), saving the result to `/tmp/smores-osm-visual-qa/osm-layout-analysis.txt`.
+- Created [writeOsmQaReport.js](file:///Users/andrew/Smores_Katamari/tools/osm/writeOsmQaReport.js) rendering a premium HTML diagnostics dashboard at `/tmp/smores-osm-visual-qa/index.html`.
+- Verified all 8 parser unit tests and the production client Vite build successfully.
+

@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 
 const DEV_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'ShiftLeft', 'ShiftRight', 'Escape']);
+const FREE_FLY_BASE_SPEED = 42;
 const move = new THREE.Vector3();
 const forward = new THREE.Vector3();
 const right = new THREE.Vector3();
@@ -108,7 +109,7 @@ export default function FreeFlyCamera({ enabled, onExit }) {
 
     forward.set(0, 0, -1).applyQuaternion(camera.quaternion);
     right.set(1, 0, 0).applyQuaternion(camera.quaternion);
-    const distance = 14 * Math.min(dt, 0.05);
+    const distance = FREE_FLY_BASE_SPEED * Math.min(dt, 0.05);
     const delta = forward.multiplyScalar(-move.z)
       .add(right.multiplyScalar(move.x))
       .addScaledVector(up, move.y)

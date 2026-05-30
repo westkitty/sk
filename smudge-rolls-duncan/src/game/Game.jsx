@@ -23,6 +23,8 @@ import CameraRig from './player/cameraRig.js';
 import FreeFlyCamera from './player/FreeFlyCamera.jsx';
 import { getMoveVector, useKeyboardInput } from './player/controls.js';
 import { AudioEngine, SOUNDTRACK } from './audio/audioEngine.js';
+import { getOsmDebugSettings } from './debug/osmDebugSettings.js';
+import { OSM_DUNCAN_LAYOUT } from './world/generated/osmDuncanLayout.js';
 
 export default function Game() {
   if (typeof window !== 'undefined' && isMapLabEnabled(window.location.search)) {
@@ -41,6 +43,10 @@ export default function Game() {
   const [screen, setScreen] = useState('title');
   const [options, setOptions] = useState({ touchControls: false, muted: false, musicVolume: 0.34, effectsVolume: 1 });
   const [devMode, setDevMode] = useState(false);
+  const osmSettings = useMemo(() => {
+    if (typeof window === 'undefined') return getOsmDebugSettings('');
+    return getOsmDebugSettings(window.location.search);
+  }, []);
 
   useEffect(() => {
     spatialHashRef.current.build(itemsRef.current);
@@ -92,12 +98,46 @@ export default function Game() {
                 setHud={setHud}
                 devMode={devMode}
                 onExitDevMode={exitDevMode}
+                osmSettings={osmSettings}
               />
             </Canvas>
           </div>
           <HUD hud={hud} music={music} />
           <TouchControls inputRef={inputRef} enabled={options.touchControls && !devMode} />
           {devMode && <div className="dev-mode-indicator">DEV MODE</div>}
+          {osmSettings.showStats && (
+            <div className="osm-stats-overlay">
+              <div className="osm-stats-header">OSM LAYOUT DIAGNOSTICS</div>
+              <div className="osm-stats-badge">DEBUG REFERENCE ONLY</div>
+              <div className="osm-stats-grid">
+                <div className="osm-stats-row">
+                  <span className="osm-stats-label">Colliders:</span>
+                  <span className="osm-stats-value">{OSM_DUNCAN_LAYOUT.staticColliderBoxes.length}</span>
+                </div>
+                <div className="osm-stats-row">
+                  <span className="osm-stats-label">Road Waypoints:</span>
+                  <span className="osm-stats-value">{OSM_DUNCAN_LAYOUT.roadWaypoints.length}</span>
+                </div>
+                <div className="osm-stats-row">
+                  <span className="osm-stats-label">Footprints:</span>
+                  <span className="osm-stats-value">{OSM_DUNCAN_LAYOUT.buildingFootprints.length}</span>
+                </div>
+                <div className="osm-stats-row">
+                  <span className="osm-stats-label">Limit Clamp:</span>
+                  <span className="osm-stats-value">{osmSettings.limit}</span>
+                </div>
+                <div className="osm-stats-row">
+                  <span className="osm-stats-label">Y Offset:</span>
+                  <span className="osm-stats-value">{osmSettings.yOffset.toFixed(2)}m</span>
+                </div>
+                <div className="osm-stats-row">
+                  <span className="osm-stats-label">Opacity:</span>
+                  <span className="osm-stats-value">{osmSettings.opacity.toFixed(2)}</span>
+                </div>
+              </div>
+              <div className="osm-stats-warning">⚠ Not active physics or collision. Reference only.</div>
+            </div>
+          )}
         </>
       )}
       {screen !== 'playing' && (
@@ -122,7 +162,7 @@ export default function Game() {
   );
 }
 
-function GameScene({ playerRef, itemsRef, spatialHashRef, inputRef, audioRef, version, setVersion, setHud, devMode, onExitDevMode }) {
+function GameScene({ playerRef, itemsRef, spatialHashRef, inputRef, audioRef, version, setVersion, setHud, devMode, onExitDevMode, osmSettings }) {
   const hudTimerRef = useRef(0);
   const routeProgressRef = useRef(createRouteProgressState(YELLOW_FOOTPRINT_ROUTE));
   const [routeVersion, setRouteVersion] = useState(0);
@@ -182,12 +222,9 @@ function GameScene({ playerRef, itemsRef, spatialHashRef, inputRef, audioRef, ve
     if (inputRef.current.audioUnlocked && audioRef.current) audioRef.current.ensure();
   });
 
-  // Development-only offline OSM wireframe debug overlay control flag
-  const showOsmDebug = false;
-
   return (
     <>
-      <DuncanWorld showApprovedMapPreview={showApprovedMapPreview} showOsmDebug={showOsmDebug} />
+      <DuncanWorld showApprovedMapPreview={showApprovedMapPreview} settings={osmSettings} />
       <RouteMarkers route={YELLOW_FOOTPRINT_ROUTE} progressState={routeProgressRef} version={routeVersion} />
       <MovingTraffic
         playerRef={playerRef}
