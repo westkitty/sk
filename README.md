@@ -39,3 +39,10 @@ node --test src/game/devMode/devModeTrigger.test.js
 ## Planning Rule
 
 Future mechanics should adapt the existing level sections rather than inventing a new map. Every mechanic needs a prepared physical space: lane width, approach route, pickup density, obstacle language, state logic, recovery behavior, and a visual reason to exist.
+
+## Map Data Attributions
+
+Environment layout guides may utilize localized static vector shapes generated from local OpenStreetMap extracts.
+
+- Map data derived from © OpenStreetMap contributors, licensed under the Open Database License (ODbL).
+- Runtime connections to third-party tile endpoints or live mapping APIs are strictly prohibited.
