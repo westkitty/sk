@@ -345,3 +345,20 @@ Append-only project ledger. Do not rewrite prior entries.
 - Verified that `tools/osm/downtown_duncan.osm` is absent from the workspace. Verified that the compiler gracefully fails with a clean warning, that all 23 unit tests pass successfully under Node, and that the production client builds successfully in 3.67 seconds with zero compiler errors.
 - Confirmed that protected local directories `incoming_assets/` and `smudge_model/` remained strictly unstaged and untouched.
 - Confirmed that no rejected visual-map branch files or loaders were introduced.
+
+## 2026-05-30 - OpenStreetMap Downtown Duncan Data Compiled
+
+- Obtained a real-world OpenStreetMap XML extract for downtown Duncan, BC using the Overpass API (`overpass-api.de/api/interpreter`).
+- Saved the Overpass query QL schema to [downtown_duncan.overpassql](file:///Users/andrew/Smores_Katamari/tools/osm/downtown_duncan.overpassql) using a bounding box centered on Craig St / Kenneth St (`south: 48.7700, west: -123.7250, north: 48.7900, east: -123.6900`).
+- Downloaded the verified 6.3 Megabyte [downtown_duncan.osm](file:///Users/andrew/Smores_Katamari/tools/osm/downtown_duncan.osm) extract by mimicking an identified custom HTTP User-Agent.
+- Executed the offline compiler script `tools/osm/compileOsmMap.js` from the repository root.
+- The compiler successfully processed the XML extract and wrote `1.9M` of parsed static coordinates to [osmDuncanLayout.js](file:///Users/andrew/Smores_Katamari/smudge-rolls-duncan/src/game/world/generated/osmDuncanLayout.js):
+  - Compiled building footprints: 1,661
+  - Compiled road segments: 746
+  - Skipped multipolygon building relations: 7
+  - Skipped malformed/empty ways: 15
+- Verified that `osmDuncanLayout.js` contains a correct metadata block with `generated: true`.
+- Ran the production client compiler (`npm run build`) and verified that the bundle builds cleanly with zero warnings or errors.
+- Verified that all 23 unit tests pass successfully under Node.
+- Confirmed that protected local directories `incoming_assets/` and `smudge_model/` remained strictly untracked, untouched, and unstaged.
+- Confirmed that no real-world geometry is promoted to kinematic physics, colliders, or active collision resolvers, keeping the procedural environment authoritative for gameplay.
