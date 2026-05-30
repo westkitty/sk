@@ -1,0 +1,15 @@
+{
+  "name": "s-more-skatamari-workspace",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "npm run dev --prefix smudge-rolls-duncan",
+    "build": "npm run build --prefix smudge-rolls-duncan",
+    "preview": "npm run preview --prefix smudge-rolls-duncan",
+    "smoke": "npm run smoke --prefix smudge-rolls-duncan"
+  },
+  "devDependencies": {
+    "fast-xml-parser": "^5.8.0"
+  }
+}

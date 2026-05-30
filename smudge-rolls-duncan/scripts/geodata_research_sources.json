@@ -1,0 +1,12 @@
+{
+  "runtimeNetworkCalls": false,
+  "coordinateSystem": "WGS84 source anchors converted manually into compressed local world coordinates",
+  "anchors": {
+    "duncanCenter": { "lat": 48.7775, "lon": -123.6998, "source": "https://wiki.openstreetmap.org/wiki/Duncan" },
+    "stoneridgeRoadGeneralized": { "lat": 48.7928, "lon": -123.7158, "source": "https://www.redfin.ca/bc/north-cowichan/6030-Stoneridge-Rd-V9L-0B1/home/155355302" },
+    "cowichanCommunityCentre": { "lat": 48.783527, "lon": -123.702685, "source": "https://www.seniorlivingmag.com/locations/cowichan-community-centre/" },
+    "duncanTrainStationApprox": { "lat": 48.77806, "lon": -123.70694, "source": "https://www.historicplaces.ca/en/rep-reg/place-lieu.aspx?id=15463&pid=0" },
+    "duncanGarageApprox": { "lat": 48.7791, "lon": -123.7044, "source": "https://duncangaragecafe.ca/pages/garage-history" },
+    "mountTzouhalemApprox": { "lat": 48.7914, "lon": -123.6333, "source": "https://bcparks.ca/mount-tzuhalem-ecological-reserve/" }
+  }
+}
