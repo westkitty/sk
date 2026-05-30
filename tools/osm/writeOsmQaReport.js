@@ -78,7 +78,38 @@ function generateReport() {
 
   // Check if all are present
   const allPresent = screenshotsStatus.every((s) => s.exists);
-  const visualClassification = allPresent ? 'GOOD' : 'PARTIAL';
+
+  // Read active QA metadata if present
+  let urlFlags = '?osmDebug=1&osmRoads=1&osmFootprints=1&osmStats=1';
+  let calibration = { offsetX: 0, offsetZ: 0, scale: 1.0, rotateDeg: 0 };
+  let backgroundColor = '#1a2436';
+  let visualClassification = 'PARTIAL'; // Default classification
+
+  const metadataPath = path.join(screenshotDir, 'qa-metadata.json');
+  if (fs.existsSync(metadataPath)) {
+    try {
+      const meta = JSON.parse(fs.readFileSync(metadataPath, 'utf-8'));
+      if (meta.urlFlags) urlFlags = meta.urlFlags;
+      if (meta.calibration) calibration = meta.calibration;
+      if (meta.backgroundColor) backgroundColor = meta.backgroundColor;
+      if (meta.classification) visualClassification = meta.classification;
+    } catch (e) {
+      console.error('Failed to parse qa-metadata.json:', e);
+    }
+  }
+
+  // Validate classification value
+  const validClassifications = ['GOOD', 'PARTIAL', 'BAD', 'NOT VERIFIED'];
+  if (!validClassifications.includes(visualClassification)) {
+    visualClassification = 'PARTIAL';
+  }
+
+  // Select badge class
+  let badgeClass = 'badge-partial';
+  if (visualClassification === 'GOOD') badgeClass = 'badge-good';
+  else if (visualClassification === 'BAD') badgeClass = 'badge-bad';
+  else if (visualClassification === 'NOT VERIFIED') badgeClass = 'badge-not-verified';
+
 
   // Render Table Rows
   const tableRows = top10.map((box, index) => `
@@ -218,6 +249,16 @@ function generateReport() {
       background: rgba(234, 179, 8, 0.2);
       border-color: var(--yellow);
       color: #fde047;
+    }
+    .badge-bad {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: var(--red);
+      color: #fca5a5;
+    }
+    .badge-not-verified {
+      background: rgba(148, 163, 184, 0.2);
+      border-color: var(--text-slate);
+      color: var(--text-slate);
     }
 
     /* Stats Grid */
@@ -501,7 +542,7 @@ function generateReport() {
       </div>
       <div class="meta-badges">
         <div class="meta-badge">commit: ${commitHash}</div>
-        <div class="meta-badge classification-badge ${allPresent ? 'badge-good' : 'badge-partial'}">
+        <div class="meta-badge classification-badge ${badgeClass}">
           classification: ${visualClassification}
         </div>
       </div>
@@ -588,15 +629,17 @@ function generateReport() {
         </div>
 
         <div class="panel">
-          <h2 class="panel-title">Calibration Parameters</h2>
+          <h2 class="panel-title">Active Verification Session Metadata</h2>
           <div class="param-list">
-            <div class="param-row"><span class="param-label">?osmOffsetX:</span> <span class="param-value">[-200, 200] (default: 0)</span></div>
-            <div class="param-row"><span class="param-label">?osmOffsetZ:</span> <span class="param-value">[-200, 200] (default: 0)</span></div>
-            <div class="param-row"><span class="param-label">?osmScale:</span> <span class="param-value">[0.5, 2.0] (default: 1.0)</span></div>
-            <div class="param-row"><span class="param-label">?osmRotateDeg:</span> <span class="param-value">[-180, 180] (default: 0)</span></div>
+            <div class="param-row"><span class="param-label">URL Flags:</span> <span class="param-value" style="font-size:0.75rem; word-break:break-all;">${urlFlags}</span></div>
+            <div class="param-row"><span class="param-label">Background Color:</span> <span class="param-value"><code>${backgroundColor}</code></span></div>
+            <div class="param-row"><span class="param-label">Calibration Offset X:</span> <span class="param-value">${calibration.offsetX}m</span></div>
+            <div class="param-row"><span class="param-label">Calibration Offset Z:</span> <span class="param-value">${calibration.offsetZ}m</span></div>
+            <div class="param-row"><span class="param-label">Calibration Scale:</span> <span class="param-value">${calibration.scale}x</span></div>
+            <div class="param-row"><span class="param-label">Calibration Rotation:</span> <span class="param-value">${calibration.rotateDeg}°</span></div>
           </div>
           <div style="font-size:0.8rem; color:var(--text-slate); margin-top:1rem; line-height:1.4;">
-            Calibration transforms are computed dynamically on-the-fly and do not modify the static dataset.
+            Active parameters used during visual calibration and recorded during screenshot capture.
           </div>
         </div>
       </div>
