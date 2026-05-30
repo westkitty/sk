@@ -182,9 +182,12 @@ function GameScene({ playerRef, itemsRef, spatialHashRef, inputRef, audioRef, ve
     if (inputRef.current.audioUnlocked && audioRef.current) audioRef.current.ensure();
   });
 
+  // Development-only offline OSM wireframe debug overlay control flag
+  const showOsmDebug = false;
+
   return (
     <>
-      <DuncanWorld showApprovedMapPreview={showApprovedMapPreview} />
+      <DuncanWorld showApprovedMapPreview={showApprovedMapPreview} showOsmDebug={showOsmDebug} />
       <RouteMarkers route={YELLOW_FOOTPRINT_ROUTE} progressState={routeProgressRef} version={routeVersion} />
       <MovingTraffic
         playerRef={playerRef}

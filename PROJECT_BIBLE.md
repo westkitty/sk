@@ -328,3 +328,20 @@ Append-only project ledger. Do not rewrite prior entries.
 - Verified `copyPublicDir: false` remains in `vite.config.js`, the build still invokes `./scripts/copy_public_assets.sh`, and the hard-link script remains executable.
 - Validation results: `npm ci --registry=https://registry.npmjs.org` passed, Node tests passed with 23/23, and `npm run build` passed. `npm audit` still fails with two known moderate `esbuild`/Vite advisories requiring a forced Vite change outside the stated dependency range.
 - Unresolved: `/tmp/smores-visual-audit/*` screenshots were missing, so no visual improvement claim is made for the rejected failed branch.
+
+## 2026-05-30 - Offline OSM Compiler Pipeline & Debug Layer Completed
+
+- Created a new feature branch `feature/offline-osm-compiler-debug-layer` branched from the unification branch `chore/unify-canonical-directory`.
+- Installed `fast-xml-parser` as a dev dependency at the root package level to handle XML parsing offline.
+- Created [osmDuncanLayout.js](file:///Users/andrew/Smores_Katamari/smudge-rolls-duncan/src/game/world/generated/osmDuncanLayout.js) as a safe generated-data stub. This maintains game build and run capabilities when no OpenStreetMap source file has been compiled yet.
+- Developed an offline OSM compiler script [compileOsmMap.js](file:///Users/andrew/Smores_Katamari/tools/osm/compileOsmMap.js) written in native ESM to align with the root package `"type": "module"`. The compiler:
+  - Exits with exit code `1` and prints a clear warning if the local source extract `tools/osm/downtown_duncan.osm` is absent.
+  - Translates OSM nodes relative to origin Craig St / Kenneth St (`lat: 48.7787, lon: -123.7079`) using compression factor `2.5`.
+  - Compiles building footprints and allowed road segment waypoints into static dimensions.
+  - Automatically appends ODbL copyright attributions to the generated layout script.
+- Patched [DuncanWorld.jsx](file:///Users/andrew/Smores_Katamari/smudge-rolls-duncan/src/game/world/DuncanWorld.jsx) to accept a `showOsmDebug` boolean (default `false`), rendering OSM building footprints as wireframe boxes (`meshBasicMaterial color="#00ffcc" wireframe transparent opacity={0.25}`) centered above the ground terrain when active.
+- Wired `showOsmDebug = false` as a safe local false-default parameter in [Game.jsx](file:///Users/andrew/Smores_Katamari/smudge-rolls-duncan/src/game/Game.jsx) and passed it to the world mount without breaking any existing state props.
+- Appended OpenStreetMap attribution to the root `README.md` file.
+- Verified that `tools/osm/downtown_duncan.osm` is absent from the workspace. Verified that the compiler gracefully fails with a clean warning, that all 23 unit tests pass successfully under Node, and that the production client builds successfully in 3.67 seconds with zero compiler errors.
+- Confirmed that protected local directories `incoming_assets/` and `smudge_model/` remained strictly unstaged and untouched.
+- Confirmed that no rejected visual-map branch files or loaders were introduced.

@@ -8,5 +8,8 @@
     "build": "npm run build --prefix smudge-rolls-duncan",
     "preview": "npm run preview --prefix smudge-rolls-duncan",
     "smoke": "npm run smoke --prefix smudge-rolls-duncan"
+  },
+  "devDependencies": {
+    "fast-xml-parser": "^5.8.0"
   }
 }
