@@ -316,3 +316,15 @@ Append-only project ledger. Do not rewrite prior entries.
 - Confirmed that all 23 unit tests pass cleanly under Node in 414ms, and Vite compiles production client environment in 503ms.
 - Confirmed that static building/wall collisions are currently un-implemented (player clips through all landmarks).
 - Generated a self-contained total project report and staging package `smores-katamari-total-project-audit.zip` (5.9 MB) and `smores-katamari-total-project-audit.html` (317 KB) detailing workspace identity, raw command outputs, risk registers, contradiction ledgers, and 15 recommended next moves.
+
+## 2026-05-30 - Canonical Workspace Unification Audit
+
+- Confirmed the canonical path is `/Users/andrew/Smores_Katamari`; the old apostrophe path `/Users/andrew/S'more'sKatamari` was inspected as a shell/path hazard and treated as a source of evidence rather than the active workspace.
+- Inspected `/Users/andrew/Smores_Katamari_partial_20260521-115707` and found it empty, with no Git history, app source, package files, or recovery material to merge.
+- Preserved selected non-runtime evidence from the apostrophe path under `archive/unified-source-evidence/apostrophe-source/`; stale nested runtime snapshots, music/audio, `title assets/`, `incoming_assets/`, and `smudge_model/` were intentionally not staged or merged.
+- Verified `recovery/canonical-map-foundation-20260529` exists and rejected it for active runtime because it adds the failed `CanonicalGameplayOverlay`, `collisionResolver.*`, and `smoresMapFoundation.js` visual-map abstraction stack without fresh screenshot proof of player-facing improvement.
+- Verified package-lock registry cleanup commits `2b309a05e2173a6d65a3a32a949b53d9930954e4` and `7c8a23e5ab12f532b4975a3b1fedc632ce05b1a3` exist and touch only `smudge-rolls-duncan/package-lock.json`; preserved the cleanup from `recovery/visual-map-foundation-reset-20260530`.
+- Confirmed `smudge-rolls-duncan/package-lock.json` now uses public `registry.npmjs.org` URLs and no internal OpenAI Artifactory URLs remain.
+- Verified `copyPublicDir: false` remains in `vite.config.js`, the build still invokes `./scripts/copy_public_assets.sh`, and the hard-link script remains executable.
+- Validation results: `npm ci --registry=https://registry.npmjs.org` passed, Node tests passed with 23/23, and `npm run build` passed. `npm audit` still fails with two known moderate `esbuild`/Vite advisories requiring a forced Vite change outside the stated dependency range.
+- Unresolved: `/tmp/smores-visual-audit/*` screenshots were missing, so no visual improvement claim is made for the rejected failed branch.
