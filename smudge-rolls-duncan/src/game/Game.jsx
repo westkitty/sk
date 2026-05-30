@@ -47,6 +47,13 @@ export default function Game() {
     if (typeof window === 'undefined') return getOsmDebugSettings('');
     return getOsmDebugSettings(window.location.search);
   }, []);
+  const [activeBookmark, setActiveBookmark] = useState(null);
+
+  useEffect(() => {
+    const handleBookmark = (e) => setActiveBookmark(e.detail);
+    window.addEventListener('osm-bookmark-changed', handleBookmark);
+    return () => window.removeEventListener('osm-bookmark-changed', handleBookmark);
+  }, []);
 
   useEffect(() => {
     spatialHashRef.current.build(itemsRef.current);
@@ -83,8 +90,8 @@ export default function Game() {
         <>
           <div className="canvas-wrap">
             <Canvas shadows dpr={[1, 1.5]} camera={{ position: [0, 2.4, 5], fov: 58, near: 0.03, far: 620 }} gl={{ antialias: true, powerPreference: 'high-performance' }}>
-              <color attach="background" args={['#a8cee0']} />
-              <fog attach="fog" args={['#a8cee0', 95, 360]} />
+              <color attach="background" args={['#1a2436']} />
+              <fog attach="fog" args={['#1a2436', 95, 360]} />
               <hemisphereLight args={['#dff5ff', '#7e765f', 1.55]} />
               <directionalLight position={[42, 58, 24]} intensity={2.1} castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-90} shadow-camera-right={90} shadow-camera-top={90} shadow-camera-bottom={-90} shadow-camera-near={5} shadow-camera-far={170} />
               <GameScene
@@ -110,6 +117,12 @@ export default function Game() {
               <div className="osm-stats-header">OSM LAYOUT DIAGNOSTICS</div>
               <div className="osm-stats-badge">DEBUG REFERENCE ONLY</div>
               <div className="osm-stats-grid">
+                {activeBookmark && (
+                  <div className="osm-stats-row" style={{ borderBottom: '1px solid rgba(0, 255, 204, 0.2)', paddingBottom: '6px', marginBottom: '4px' }}>
+                    <span className="osm-stats-label" style={{ color: '#00ffcc', fontWeight: '800' }}>Bookmark:</span>
+                    <span className="osm-stats-value" style={{ color: '#00ffcc', fontWeight: '800' }}>{activeBookmark.label}</span>
+                  </div>
+                )}
                 <div className="osm-stats-row">
                   <span className="osm-stats-label">Colliders:</span>
                   <span className="osm-stats-value">{OSM_DUNCAN_LAYOUT.staticColliderBoxes.length}</span>
@@ -129,6 +142,18 @@ export default function Game() {
                 <div className="osm-stats-row">
                   <span className="osm-stats-label">Y Offset:</span>
                   <span className="osm-stats-value">{osmSettings.yOffset.toFixed(2)}m</span>
+                </div>
+                <div className="osm-stats-row">
+                  <span className="osm-stats-label">Calib Offset:</span>
+                  <span className="osm-stats-value">[{osmSettings.offsetX.toFixed(1)}, {osmSettings.offsetZ.toFixed(1)}]m</span>
+                </div>
+                <div className="osm-stats-row">
+                  <span className="osm-stats-label">Calib Scale:</span>
+                  <span className="osm-stats-value">{osmSettings.scale.toFixed(2)}x</span>
+                </div>
+                <div className="osm-stats-row">
+                  <span className="osm-stats-label">Calib Rotation:</span>
+                  <span className="osm-stats-value">{osmSettings.rotateDeg.toFixed(1)}°</span>
                 </div>
                 <div className="osm-stats-row">
                   <span className="osm-stats-label">Opacity:</span>

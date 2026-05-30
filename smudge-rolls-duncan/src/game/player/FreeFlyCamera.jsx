@@ -1,9 +1,18 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { CAMERA_BOOKMARKS } from '../devMode/cameraBookmarks.js';
 
 const DEV_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'ShiftLeft', 'ShiftRight', 'Escape']);
 const FREE_FLY_BASE_SPEED = 42;
+const BOOKMARK_KEYS = {
+  Digit1: 0,
+  Digit2: 1,
+  Digit3: 2,
+  Digit4: 3,
+  Digit5: 4,
+  Digit6: 5
+};
 const move = new THREE.Vector3();
 const forward = new THREE.Vector3();
 const right = new THREE.Vector3();
@@ -40,6 +49,23 @@ export default function FreeFlyCamera({ enabled, onExit }) {
       return true;
     };
     const onKeyDown = (event) => {
+      const bookmarkIdx = BOOKMARK_KEYS[event.code];
+      if (bookmarkIdx !== undefined) {
+        const bookmark = CAMERA_BOOKMARKS[bookmarkIdx];
+        camera.position.set(...bookmark.position);
+        camera.lookAt(new THREE.Vector3(...bookmark.lookAt));
+
+        euler.setFromQuaternion(camera.quaternion, 'YXZ');
+        pitchRef.current = euler.x;
+        yawRef.current = euler.y;
+
+        event.preventDefault();
+        event.stopPropagation();
+
+        window.dispatchEvent(new CustomEvent('osm-bookmark-changed', { detail: bookmark }));
+        return;
+      }
+
       if (!stopDevKey(event)) return;
       if (event.code === 'Escape') {
         document.exitPointerLock?.();
