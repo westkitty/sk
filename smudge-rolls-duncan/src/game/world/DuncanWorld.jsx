@@ -22,17 +22,23 @@ import { makeTerrainTexture } from './proceduralTextures.js';
 import ApprovedMapPreview from './ApprovedMapPreview.jsx';
 import { OSM_DUNCAN_LAYOUT } from './generated/osmDuncanLayout.js';
 import OsmDebugLayer from './OsmDebugLayer.jsx';
+import { StaticColliderVisualizer } from './StaticColliderVisualizer.jsx';
 
 const roadMaterial = new THREE.MeshStandardMaterial({ color: COLORS.asphalt, roughness: 0.92, map: makeTerrainTexture('asphalt') });
 const gravelMaterial = new THREE.MeshStandardMaterial({ color: '#caa582', roughness: 0.88, map: makeTerrainTexture('gravel') });
 const sidewalkMaterial = new THREE.MeshStandardMaterial({ color: COLORS.sidewalk, roughness: 0.86, map: makeTerrainTexture('sidewalk') });
 const lineMaterial = new THREE.MeshStandardMaterial({ color: '#e5dfc9', roughness: 0.7 });
 
-export default function DuncanWorld({ showApprovedMapPreview = false, showOsmDebug = false, settings = {} }) {
+export default function DuncanWorld({ showApprovedMapPreview = false, showOsmDebug = false, settings = {}, devMode = false }) {
   const activeSettings = {
     ...settings,
     showBuildings: settings.showBuildings ?? showOsmDebug
   };
+
+  const showStaticDebug =
+    devMode ||
+    settings.showStaticColliders ||
+    (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('showStaticColliders') === '1');
 
   return (
     <group name="duncan-north-cowichan-world">
@@ -56,6 +62,7 @@ export default function DuncanWorld({ showApprovedMapPreview = false, showOsmDeb
       <RailwayPark />
       <EnvironmentalDetails />
       <OsmDebugLayer layout={OSM_DUNCAN_LAYOUT} settings={activeSettings} />
+      <StaticColliderVisualizer showDebug={showStaticDebug} />
     </group>
   );
 }

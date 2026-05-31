@@ -249,7 +249,7 @@ function GameScene({ playerRef, itemsRef, spatialHashRef, inputRef, audioRef, ve
 
   return (
     <>
-      <DuncanWorld showApprovedMapPreview={showApprovedMapPreview} settings={osmSettings} />
+      <DuncanWorld showApprovedMapPreview={showApprovedMapPreview} settings={osmSettings} devMode={devMode} />
       <RouteMarkers route={YELLOW_FOOTPRINT_ROUTE} progressState={routeProgressRef} version={routeVersion} />
       <MovingTraffic
         playerRef={playerRef}

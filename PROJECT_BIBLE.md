@@ -396,4 +396,29 @@ Append-only project ledger. Do not rewrite prior entries.
 - Verified that all 32 unit tests pass successfully under Node, Vite compiles bundle cleanly, and the worktree has only the intended staged changes.
 - Confirmed that protected directories `incoming_assets/` and `smudge_model/` remained untracked and unstaged.
 
+## 2026-05-30 - Phase 1 Static Wall Collisions Implemented
 
+- **Branch name**: `fix/static-wall-colliders-phase-1`
+- **Summary of static collision implementation**:
+  - Implemented centralized static collider registry (`STATIC_COLLIDERS`) in `mapLayout.js` representing the E&N Train Station, Duncan Garage Cafe, Cowichan Community Centre Core, and the closed mirrored twin duplex at 6010 Stoneridge Road.
+  - Implemented 2D horizontal X/Z AABB collision resolver (`resolveStaticCollisions`) in `kinematicPhysics.js` using inclusive epsilon-aware containment checks, minimum overlap face pushing, normal vector determination, and inward speed dampening while preserving lateral slide velocity.
+  - Centralized colliders support a threshold (`blocksUntilRadius`) to cleanly bypass collision boundaries once the player grows past a landmark size.
+  - Integrated `resolveStaticCollisions` directly inside the player movement loop `stepKinematicPlayer` in `kinematicPhysics.js` after proposed movement calculation and before committing position.
+  - Passed the actual resolved delta movement (`finalDeltaMove`) to `rollBallQuaternion` to prevent visual rolling when the player is blocked by static walls.
+  - Preserved all terrain height and Y-elevation calculation behavior exactly.
+  - Created [StaticColliderVisualizer.jsx](file:///Users/andrew/Smores_Katamari/smudge-rolls-duncan/src/game/world/StaticColliderVisualizer.jsx) component rendering semi-transparent pink wireframe boxes for active static colliders.
+  - Wired the visualizer in `DuncanWorld.jsx` behind a dedicated debug flag supporting `devMode`, `settings.showStaticColliders`, and `?showStaticColliders=1` URL search parameter. Passed `devMode` down from `Game.jsx` to `DuncanWorld.jsx`.
+- **Files changed**:
+  - `smudge-rolls-duncan/src/game/Game.jsx`
+  - `smudge-rolls-duncan/src/game/physics/gameplayFeel.test.js`
+  - `smudge-rolls-duncan/src/game/physics/kinematicPhysics.js`
+  - `smudge-rolls-duncan/src/game/world/DuncanWorld.jsx`
+  - `smudge-rolls-duncan/src/game/world/mapLayout.js`
+- **Files created**:
+  - `smudge-rolls-duncan/src/game/world/StaticColliderVisualizer.jsx`
+- **Tests run and exact pass/fail result**: All 41/41 unit tests passed under Node in 444ms, including 5 brand new dedicated unit tests asserting boundary slide, embedded-center exit, and radius bypass thresholds using local mock test colliders.
+- **Build result**: Successful (`npm run build` compiled cleanly in 4.34s) including the copy public assets script.
+- **Skipped items**: Totems, sepia, alley drift, Playwright, audio changes, collectible buildings, and asset pipeline changes were successfully skipped in this pass.
+- **Caveats**: The Smudge townhouse starting collider is omitted/deferred to avoid trapping the player in their cozy spawning bed mattress at level start, while a safe solid bounding box collider was added for the closed mirrored twin duplex at 6010 Stoneridge Road.
+- **Verification checks**: Checked for OpenAI Artifactory leak (none found), verified `copyPublicDir` remains `false` in `vite.config.js`, and `git diff --check` passes cleanly with no trailing whitespace.
+- **Git status**: Verified that protected local directories `incoming_assets/` and `smudge_model/` remained untracked and unstaged, and Vite's copyPublicDir remains false.

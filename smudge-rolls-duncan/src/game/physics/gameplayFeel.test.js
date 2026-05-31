@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { PHYSICS } from '../constants.js';
 import { collectDynamicItem } from './collectionSystem.js';
-import { createPlayerState, stepKinematicPlayer } from './kinematicPhysics.js';
+import * as THREE from 'three';
+import { createPlayerState, stepKinematicPlayer, resolveStaticCollisions } from './kinematicPhysics.js';
 
 test('createPlayerState initializes state correctly', () => {
   const state = createPlayerState();
@@ -97,4 +98,141 @@ test('stepKinematicPlayer applies ACCELERATION and updates velocity', () => {
   // The magnitude of velocity X should be approximately ACCELERATION * dt damped
   const expectedVelocity = PHYSICS.ACCELERATION * dt;
   assert.ok(state.velocity.x <= expectedVelocity);
+});
+
+test('resolveStaticCollisions resolves wall contact and preserves sliding', () => {
+  const currentPos = new THREE.Vector3(5, 0, 15);
+  const proposedPos = new THREE.Vector3(10.5, 0, 15); // Expands minX (10) - radius (1) = 9
+  const velocity = new THREE.Vector3(5, 0, 2);
+  const radius = 1;
+  const collider = {
+    id: "test_wall",
+    min: [10, 0, 10],
+    max: [20, 8, 20],
+    blocksUntilRadius: 5
+  };
+
+  const { resolvedPosition, resolvedVelocity } = resolveStaticCollisions(
+    currentPos,
+    proposedPos,
+    velocity,
+    radius,
+    [collider]
+  );
+
+  // Assert resolved X is pushed back to expanded minX (which is 10 - 1 = 9)
+  assert.equal(resolvedPosition.x, 9);
+  // Assert X velocity is zeroed (since it was inward)
+  assert.equal(resolvedVelocity.x, 0);
+  // Assert Z velocity is preserved (lateral slide)
+  assert.equal(resolvedVelocity.z, 2);
+});
+
+test('resolveStaticCollisions embedded center exits expanded box and produces no NaN', () => {
+  const currentPos = new THREE.Vector3(15, 0, 15);
+  const proposedPos = new THREE.Vector3(15, 0, 15); // Deep inside the collider
+  const velocity = new THREE.Vector3(0, 0, 0);
+  const radius = 1;
+  const collider = {
+    id: "test_wall",
+    min: [10, 0, 10],
+    max: [20, 8, 20],
+    blocksUntilRadius: 5
+  };
+
+  const { resolvedPosition, resolvedVelocity } = resolveStaticCollisions(
+    currentPos,
+    proposedPos,
+    velocity,
+    radius,
+    [collider]
+  );
+
+  // Assert resolved position and velocity have no NaN
+  assert.ok(!isNaN(resolvedPosition.x));
+  assert.ok(!isNaN(resolvedPosition.z));
+  assert.ok(!isNaN(resolvedVelocity.x));
+  assert.ok(!isNaN(resolvedVelocity.z));
+
+  // Assert resolved position is outside expanded box (X min: 9, X max: 21, Z min: 9, Z max: 21)
+  const isOutside =
+    resolvedPosition.x <= 9 ||
+    resolvedPosition.x >= 21 ||
+    resolvedPosition.z <= 9 ||
+    resolvedPosition.z >= 21;
+  assert.ok(isOutside);
+});
+
+test('resolveStaticCollisions moving away from wall does not get damped', () => {
+  const currentPos = new THREE.Vector3(8.9, 0, 15);
+  const proposedPos = new THREE.Vector3(8.9, 0, 15);
+  const velocity = new THREE.Vector3(-3, 0, 0); // Points away from the wall (left/negative X)
+  const radius = 1;
+  const collider = {
+    id: "test_wall",
+    min: [10, 0, 10],
+    max: [20, 8, 20],
+    blocksUntilRadius: 5
+  };
+
+  const { resolvedPosition, resolvedVelocity } = resolveStaticCollisions(
+    currentPos,
+    proposedPos,
+    velocity,
+    radius,
+    [collider]
+  );
+
+  // Assert velocity is preserved (since it points away from the wall, inwardSpeed >= 0)
+  assert.equal(resolvedVelocity.x, -3);
+});
+
+test('resolveStaticCollisions radius threshold bypass works', () => {
+  const currentPos = new THREE.Vector3(5, 0, 15);
+  const proposedPos = new THREE.Vector3(15, 0, 15); // Enters collider
+  const velocity = new THREE.Vector3(10, 0, 0);
+  const radius = 6; // Radius (6) >= blocksUntilRadius (5)
+  const collider = {
+    id: "test_wall",
+    min: [10, 0, 10],
+    max: [20, 8, 20],
+    blocksUntilRadius: 5
+  };
+
+  const { resolvedPosition, resolvedVelocity } = resolveStaticCollisions(
+    currentPos,
+    proposedPos,
+    velocity,
+    radius,
+    [collider]
+  );
+
+  // Assert position and velocity remain unchanged because it's bypassed
+  assert.equal(resolvedPosition.x, 15);
+  assert.equal(resolvedVelocity.x, 10);
+});
+
+test('resolveStaticCollisions exact boundary case remains stable', () => {
+  const currentPos = new THREE.Vector3(9, 0, 15);
+  const proposedPos = new THREE.Vector3(9, 0, 15); // Exactly on expanded boundary (10 - 1 = 9)
+  const velocity = new THREE.Vector3(-1, 0, 0);
+  const radius = 1;
+  const collider = {
+    id: "test_wall",
+    min: [10, 0, 10],
+    max: [20, 8, 20],
+    blocksUntilRadius: 5
+  };
+
+  const { resolvedPosition, resolvedVelocity } = resolveStaticCollisions(
+    currentPos,
+    proposedPos,
+    velocity,
+    radius,
+    [collider]
+  );
+
+  // Assert resolved position has no NaN and velocity remains unchanged since moving away/stable
+  assert.ok(!isNaN(resolvedPosition.x));
+  assert.equal(resolvedVelocity.x, -1);
 });

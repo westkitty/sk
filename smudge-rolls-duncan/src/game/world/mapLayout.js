@@ -212,3 +212,38 @@ export function getTerrainHeight(x, z) {
 
   return 0; // Default flat valley floor
 }
+
+export const STATIC_COLLIDERS = [
+  {
+    id: "en_train_station",
+    name: "E&N Train Station",
+    min: [-47.0, 0.0, -62.0],
+    max: [-37.0, 8.0, -52.0],
+    blocksUntilRadius: 8.0,
+    meshKey: "landmark_station"
+  },
+  {
+    id: "duncan_garage_cafe",
+    name: "Duncan Garage Cafe",
+    min: [17.0, 0.0, -87.0],
+    max: [27.0, 10.0, -77.0],
+    blocksUntilRadius: 9.0,
+    meshKey: "landmark_garage"
+  },
+  {
+    id: "community_centre_core",
+    name: "Cowichan Community Centre Core",
+    min: [103.0, 0.0, -100.0],
+    max: [123.0, 15.0, -80.0],
+    blocksUntilRadius: Infinity,
+    meshKey: "landmark_community_centre"
+  },
+  {
+    id: "mirrored_twin_duplex",
+    name: "6010 Stoneridge Road Duplex (Closed)",
+    min: [-121.5, 0.0, 52.0],
+    max: [-107.5, 8.0, 68.0],
+    blocksUntilRadius: Infinity,
+    meshKey: "landmark_twin_duplex"
+  }
+];

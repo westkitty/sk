@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { PHYSICS, PLAYER } from '../constants.js';
-import { getTerrainHeight } from '../world/mapLayout.js';
+import { getTerrainHeight, STATIC_COLLIDERS } from '../world/mapLayout.js';
 
 const tempForward = new THREE.Vector3();
 const tempAxis = new THREE.Vector3();
@@ -48,10 +48,83 @@ export function stepKinematicPlayer(state, input, dt) {
   state.velocity.multiplyScalar(damping);
 
   const deltaMove = state.velocity.clone().multiplyScalar(safeDt);
-  state.position.add(deltaMove);
-  state.position.y = getTerrainHeight(state.position.x, state.position.z) + state.radius;
+  const currentPos = state.position.clone();
+  const proposedPos = currentPos.clone().add(deltaMove);
 
-  rollBallQuaternion(state, deltaMove);
+  const { resolvedPosition, resolvedVelocity } = resolveStaticCollisions(
+    currentPos,
+    proposedPos,
+    state.velocity,
+    state.radius
+  );
+
+  state.position.copy(resolvedPosition);
+  state.position.y = getTerrainHeight(state.position.x, state.position.z) + state.radius;
+  state.velocity.copy(resolvedVelocity);
+
+  const finalDeltaMove = new THREE.Vector3().subVectors(state.position, currentPos);
+  rollBallQuaternion(state, finalDeltaMove);
+}
+
+const COLLISION_EPSILON = 1e-6;
+
+export function resolveStaticCollisions(currentPos, proposedPos, velocity, radius, colliders = STATIC_COLLIDERS) {
+  const resolvedPosition = proposedPos.clone();
+  const resolvedVelocity = velocity.clone();
+  const normal = new THREE.Vector3();
+
+  for (const collider of colliders) {
+    if (typeof collider.blocksUntilRadius === 'number' && radius >= collider.blocksUntilRadius) {
+      continue;
+    }
+
+    const [minX, , minZ] = collider.min;
+    const [maxX, , maxZ] = collider.max;
+
+    const expMinX = minX - radius;
+    const expMaxX = maxX + radius;
+    const expMinZ = minZ - radius;
+    const expMaxZ = maxZ + radius;
+
+    const px = resolvedPosition.x;
+    const pz = resolvedPosition.z;
+
+    const inside =
+      px >= expMinX - COLLISION_EPSILON &&
+      px <= expMaxX + COLLISION_EPSILON &&
+      pz >= expMinZ - COLLISION_EPSILON &&
+      pz <= expMaxZ + COLLISION_EPSILON;
+
+    if (!inside) continue;
+
+    const overlapLeft = Math.max(0, px - expMinX);
+    const overlapRight = Math.max(0, expMaxX - px);
+    const overlapDown = Math.max(0, pz - expMinZ);
+    const overlapUp = Math.max(0, expMaxZ - pz);
+
+    const minOverlap = Math.min(overlapLeft, overlapRight, overlapDown, overlapUp);
+
+    if (minOverlap === overlapLeft) {
+      resolvedPosition.x = expMinX;
+      normal.set(-1, 0, 0);
+    } else if (minOverlap === overlapRight) {
+      resolvedPosition.x = expMaxX;
+      normal.set(1, 0, 0);
+    } else if (minOverlap === overlapDown) {
+      resolvedPosition.z = expMinZ;
+      normal.set(0, 0, -1);
+    } else {
+      resolvedPosition.z = expMaxZ;
+      normal.set(0, 0, 1);
+    }
+
+    const inwardSpeed = resolvedVelocity.dot(normal);
+    if (inwardSpeed < 0) {
+      resolvedVelocity.addScaledVector(normal, -inwardSpeed);
+    }
+  }
+
+  return { resolvedPosition, resolvedVelocity };
 }
 
 export function rollBallQuaternion(state, deltaMove) {
