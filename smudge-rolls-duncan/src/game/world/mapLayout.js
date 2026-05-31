@@ -233,8 +233,8 @@ export const STATIC_COLLIDERS = [
   {
     id: "community_centre_core",
     name: "Cowichan Community Centre Core",
-    min: [103.0, 0.0, -100.0],
-    max: [123.0, 15.0, -80.0],
+    min: [88.0, 0.0, -112.0],
+    max: [138.0, 15.0, -68.0],
     blocksUntilRadius: Infinity,
     meshKey: "landmark_community_centre"
   },
@@ -245,5 +245,45 @@ export const STATIC_COLLIDERS = [
     max: [-107.5, 8.0, 68.0],
     blocksUntilRadius: Infinity,
     meshKey: "landmark_twin_duplex"
+  },
+  {
+    id: "downtown_shops_north_west",
+    name: "Station Street Boutiques (North West)",
+    min: [-39.7, 0.0, -67.4],
+    max: [-8.3, 8.0, -58.6],
+    blocksUntilRadius: Infinity,
+    meshKey: "landmark_downtown_shops"
+  },
+  {
+    id: "downtown_shops_north_east",
+    name: "Station Street Boutiques (North East)",
+    min: [29.3, 0.0, -67.4],
+    max: [60.7, 8.0, -58.6],
+    blocksUntilRadius: Infinity,
+    meshKey: "landmark_downtown_shops"
+  },
+  {
+    id: "downtown_shops_south_west",
+    name: "Station Street Boutiques (South West)",
+    min: [-39.7, 0.0, -49.4],
+    max: [-19.3, 8.0, -40.6],
+    blocksUntilRadius: Infinity,
+    meshKey: "landmark_downtown_shops"
+  },
+  {
+    id: "downtown_shops_south_east",
+    name: "Station Street Boutiques (South East)",
+    min: [29.3, 0.0, -49.4],
+    max: [49.7, 8.0, -40.6],
+    blocksUntilRadius: Infinity,
+    meshKey: "landmark_downtown_shops"
+  },
+  {
+    id: "downtown_shops_canada_east",
+    name: "Canada Avenue Boutiques (East)",
+    min: [-18.4, 0.0, -102.7],
+    max: [-9.6, 8.0, -71.3],
+    blocksUntilRadius: Infinity,
+    meshKey: "landmark_downtown_shops"
   }
 ];
