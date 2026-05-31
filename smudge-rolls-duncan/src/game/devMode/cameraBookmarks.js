@@ -36,3 +36,31 @@ export const CAMERA_BOOKMARKS = [
     lookAt: [0, 0, -20]
   }
 ];
+
+export function resolveCameraBookmarkIndex(event) {
+  if (!event) return undefined;
+
+  if (typeof event.code === 'string' && event.code.startsWith('Digit')) {
+    const digitIndex = Number(event.code.slice('Digit'.length)) - 1;
+    if (digitIndex >= 0 && digitIndex < CAMERA_BOOKMARKS.length) return digitIndex;
+  }
+
+  if (typeof event.key === 'string' && /^[1-6]$/.test(event.key)) {
+    return Number(event.key) - 1;
+  }
+
+  return undefined;
+}
+
+export function resolveCameraBookmarkIndexFromSearch(search = '') {
+  const params = new URLSearchParams(search);
+  const value = params.get('devBookmark');
+  if (!value) return undefined;
+
+  const bookmarkIndex = Number(value) - 1;
+  if (Number.isInteger(bookmarkIndex) && bookmarkIndex >= 0 && bookmarkIndex < CAMERA_BOOKMARKS.length) {
+    return bookmarkIndex;
+  }
+
+  return undefined;
+}

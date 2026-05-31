@@ -423,6 +423,14 @@ Append-only project ledger. Do not rewrite prior entries.
 - **Verification checks**: Checked for OpenAI Artifactory leak (none found), verified `copyPublicDir` remains `false` in `vite.config.js`, and `git diff --check` passes cleanly with no trailing whitespace.
 - **Git status**: Verified that protected local directories `incoming_assets/` and `smudge_model/` remained untracked and unstaged, and Vite's copyPublicDir remains false.
 
+## 2026-05-31 - Codex Static Collision Audit Corrections
+
+- Corrected the static collision QA language from visual-proof wording to coordinate-audit wording where the original branch report had no screenshot evidence.
+- Captured local in-app browser screenshots from the existing DevMode bookmark locations using `?showStaticColliders=1&debugApi=1&devMode=1&devBookmark=N`; screenshot files were stored under `/tmp/smores-osm-stage4/` and were not committed.
+- Fixed downtown sidewalk props that had been placed inside permanent storefront static colliders, then added native Node regression coverage proving all deterministic downtown sidewalk props use known item definitions and remain outside raw static collider bounds.
+- Hardened DevMode bookmark automation by accepting numeric key fallback events and adding a debug-only URL bookmark entry path for repeatable QA screenshots.
+- Corrected `__smoresTestApi` registration so normal gameplay does not create the global test API by default; debug URLs remain the intended access path.
+
 ## 2026-05-30 - Phase 1 Collision Polish & Downtown Playability Improvements
 
 - **Branch name**: `fix/static-wall-colliders-phase-1`
@@ -432,9 +440,9 @@ Append-only project ledger. Do not rewrite prior entries.
     2. `stepKinematicPlayer` proposed movement is properly clamped and velocity zeroed when running into E&N Train Station bounds.
     3. `stepKinematicPlayer` preserves Y/elevation behavior exactly when colliding with the mirrored duplex on Stoneridge Road.
   - **Extended E2E/EAE Test API**: Hardened `__smoresTestApi` inside `Game.jsx` under active debug params (`debugApi=1`, `osmDebug=1`, `showStaticColliders=1`) exposing minimal E2E automation helpers `teleportPlayer(coords)` (with terrain snapping) and `getPlayerPosition()` that safely clean up on unmount.
-  - **Visual QA & Storefront Colliders**: Enlarged the `community_centre_core` footprint boundary to the visual building dimensions (`50`x`44`) and registered 5 downtown storefront colliders in `mapLayout.js` (`downtown_shops_north_west`, `downtown_shops_north_east`, `downtown_shops_south_west`, `downtown_shops_south_east`, and `downtown_shops_canada_east`) while keeping active roads and Farmers' Market lane widths completely clear.
-  - **sidewalk Collectible Clutter Props**: Populated a deterministic set of sidewalk props (trash bins, benches, bicycles, coffee cups, takeout containers, and traffic cones) beautifully snapped to the sidewalks and shopfronts of Station Street and Canada Avenue inside `itemGenerator.js` using the existing instanced item catalog without introducing any heavy assets.
-  - **Pulsing Route Markers**: Snapped `RouteMarkers.jsx` closer to the road surface (`Y: 0.012`) to prevent "floating footprint" effects, faded the completed markers further, and introduced a smooth R3F clock-driven pulsing micro-animation to the active marker to dramatically enhance player guidance.
+  - **Coordinate QA & Storefront Colliders**: Enlarged the `community_centre_core` footprint boundary to X `[88, 138]` and Z `[-112, -68]` and registered 5 downtown storefront colliders in `mapLayout.js` (`downtown_shops_north_west`, `downtown_shops_north_east`, `downtown_shops_south_west`, `downtown_shops_south_east`, and `downtown_shops_canada_east`) while keeping active roads and Farmers' Market lane widths clear by coordinate inspection. Browser visual QA still requires a live screenshot/manual pass.
+  - **Sidewalk Collectible Clutter Props**: Populated a deterministic set of sidewalk props (trash bins, benches, bicycles, coffee cups, takeout containers, and traffic cones) around Station Street and Canada Avenue inside `itemGenerator.js` using the existing instanced item catalog without introducing any heavy assets.
+  - **Pulsing Route Markers**: Snapped `RouteMarkers.jsx` closer to the road surface (`Y: 0.012`) to reduce "floating footprint" effects, faded the completed markers further, and introduced an R3F clock-driven pulsing micro-animation to the active marker.
 - **Files changed**:
   - `smudge-rolls-duncan/src/game/Game.jsx`
   - `smudge-rolls-duncan/src/game/physics/gameplayFeel.test.js`

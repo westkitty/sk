@@ -306,44 +306,44 @@ function clamp(value, min, max) {
 
 function addDowntownSidewalkProps(add, rng) {
   const props = [
-    // Benches on North Sidewalk (Z: -60.8)
-    { type: 'bench', position: [-29, 0.38, -60.8], rotation: [0, 0, 0] },
-    { type: 'bench', position: [-19, 0.38, -60.8], rotation: [0, 0, 0] },
-    { type: 'bench', position: [39, 0.38, -60.8], rotation: [0, 0, 0] },
-    { type: 'bench', position: [50, 0.38, -60.8], rotation: [0, 0, 0] },
+    // Benches flanking Station Street, outside permanent storefront colliders.
+    { type: 'bench', position: [-29, 0.38, -57.4], rotation: [0, 0, 0] },
+    { type: 'bench', position: [-19, 0.38, -57.4], rotation: [0, 0, 0] },
+    { type: 'bench', position: [39, 0.38, -57.4], rotation: [0, 0, 0] },
+    { type: 'bench', position: [50, 0.38, -57.4], rotation: [0, 0, 0] },
 
-    // Benches on South Sidewalk (Z: -47.2)
-    { type: 'bench', position: [-29, 0.38, -47.2], rotation: [0, Math.PI, 0] },
-    { type: 'bench', position: [39, 0.38, -47.2], rotation: [0, Math.PI, 0] },
+    // Benches on the opposite sidewalk edge, still clear of storefront blocks.
+    { type: 'bench', position: [-29, 0.38, -50.6], rotation: [0, Math.PI, 0] },
+    { type: 'bench', position: [39, 0.38, -50.6], rotation: [0, Math.PI, 0] },
 
     // Trash Bins near benches
-    { type: 'trash_bin', position: [-36, 0.22, -60.8], rotation: [0, 0, 0] },
-    { type: 'trash_bin', position: [-9, 0.22, -60.8], rotation: [0, 0, 0] },
-    { type: 'trash_bin', position: [30, 0.22, -60.8], rotation: [0, 0, 0] },
-    { type: 'trash_bin', position: [60, 0.22, -60.8], rotation: [0, 0, 0] },
-    { type: 'trash_bin', position: [-36, 0.22, -47.2], rotation: [0, 0, 0] },
-    { type: 'trash_bin', position: [30, 0.22, -47.2], rotation: [0, 0, 0] },
+    { type: 'trash_bin', position: [-36, 0.22, -57.4], rotation: [0, 0, 0] },
+    { type: 'trash_bin', position: [-9, 0.22, -57.4], rotation: [0, 0, 0] },
+    { type: 'trash_bin', position: [30, 0.22, -57.4], rotation: [0, 0, 0] },
+    { type: 'trash_bin', position: [60, 0.22, -57.4], rotation: [0, 0, 0] },
+    { type: 'trash_bin', position: [-36, 0.22, -50.6], rotation: [0, 0, 0] },
+    { type: 'trash_bin', position: [30, 0.22, -50.6], rotation: [0, 0, 0] },
 
     // Bicycles parked
-    { type: 'bicycle', position: [-22, 0.28, -60.8], rotation: [0, Math.PI / 2 + 0.1, 0] },
-    { type: 'bicycle', position: [43, 0.28, -60.8], rotation: [0, Math.PI / 2 - 0.2, 0] },
-    { type: 'bicycle', position: [-22, 0.28, -47.2], rotation: [0, -Math.PI / 2, 0] },
-    { type: 'bicycle', position: [43, 0.28, -47.2], rotation: [0, -Math.PI / 2 + 0.1, 0] },
+    { type: 'bicycle', position: [-22, 0.28, -57.4], rotation: [0, Math.PI / 2 + 0.1, 0] },
+    { type: 'bicycle', position: [43, 0.28, -57.4], rotation: [0, Math.PI / 2 - 0.2, 0] },
+    { type: 'bicycle', position: [-22, 0.28, -50.6], rotation: [0, -Math.PI / 2, 0] },
+    { type: 'bicycle', position: [43, 0.28, -50.6], rotation: [0, -Math.PI / 2 + 0.1, 0] },
 
     // Coffee cups on benches and near trash bins
-    { type: 'coffee_cup', position: [-29, 0.54, -60.8], rotation: [0, 0.5, 0] },
-    { type: 'coffee_cup', position: [39, 0.54, -60.8], rotation: [0, -0.8, 0] },
-    { type: 'coffee_cup', position: [-35.7, 0.05, -60.8], rotation: [0, 1.2, 0] },
-    { type: 'coffee_cup', position: [30.3, 0.05, -60.8], rotation: [0, -0.3, 0] },
+    { type: 'coffee_cup', position: [-29, 0.54, -57.4], rotation: [0, 0.5, 0] },
+    { type: 'coffee_cup', position: [39, 0.54, -57.4], rotation: [0, -0.8, 0] },
+    { type: 'coffee_cup', position: [-35.7, 0.05, -57.4], rotation: [0, 1.2, 0] },
+    { type: 'coffee_cup', position: [30.3, 0.05, -57.4], rotation: [0, -0.3, 0] },
 
     // Takeout containers near trash bins
-    { type: 'takeout_container', position: [-9.3, 0.05, -60.8], rotation: [0, 0.2, 0] },
-    { type: 'takeout_container', position: [60.3, 0.05, -60.8], rotation: [0, -1.1, 0] },
+    { type: 'takeout_container', position: [-9.3, 0.05, -57.4], rotation: [0, 0.2, 0] },
+    { type: 'takeout_container', position: [60.3, 0.05, -57.4], rotation: [0, -1.1, 0] },
 
-    // Sidewalk props on Canada Avenue East Sidewalk (X: -16.5)
-    { type: 'coffee_cup', position: [-16.5, 0.05, -73.0], rotation: [0, 0, 0] },
-    { type: 'takeout_container', position: [-16.5, 0.05, -84.0], rotation: [0, 0.8, 0] },
-    { type: 'coffee_cup', position: [-16.5, 0.05, -95.0], rotation: [0, -0.5, 0] },
+    // Sidewalk props on Canada Avenue edge, outside the east storefront collider.
+    { type: 'coffee_cup', position: [-19.2, 0.05, -73.0], rotation: [0, 0, 0] },
+    { type: 'takeout_container', position: [-19.2, 0.05, -84.0], rotation: [0, 0.8, 0] },
+    { type: 'coffee_cup', position: [-19.2, 0.05, -95.0], rotation: [0, -0.5, 0] },
 
     // Traffic Cones at street corners/crosswalks
     { type: 'tiny_road_cone', position: [-20, 0.07, -54.0], rotation: [0, 0, 0] },

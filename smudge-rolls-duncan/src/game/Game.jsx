@@ -25,6 +25,7 @@ import { getMoveVector, useKeyboardInput } from './player/controls.js';
 import { AudioEngine, SOUNDTRACK } from './audio/audioEngine.js';
 import { getOsmDebugSettings } from './debug/osmDebugSettings.js';
 import { OSM_DUNCAN_LAYOUT } from './world/generated/osmDuncanLayout.js';
+import { resolveCameraBookmarkIndexFromSearch } from './devMode/cameraBookmarks.js';
 
 export default function Game() {
   if (typeof window !== 'undefined' && isMapLabEnabled(window.location.search)) {
@@ -37,16 +38,30 @@ export default function Game() {
   const spatialHashRef = useRef(new SpatialHash(7));
   const inputRef = useKeyboardInput();
   const audioRef = useRef(null);
+  const initialDevLaunch = useMemo(() => {
+    if (typeof window === 'undefined') return { devMode: false, bookmarkIndex: undefined };
+    const params = new URLSearchParams(window.location.search);
+    const bookmarkIndex = resolveCameraBookmarkIndexFromSearch(window.location.search);
+    return {
+      devMode: params.get('devMode') === '1' || bookmarkIndex !== undefined,
+      bookmarkIndex
+    };
+  }, []);
   const [version, setVersion] = useState(0);
   const [music, setMusic] = useState({ title: 'Press a movement key to start music', index: 0, total: SOUNDTRACK.length, playing: false });
   const [hud, setHud] = useState(() => makeHud(playerRef.current, generatedItems.length));
-  const [screen, setScreen] = useState('title');
+  const [screen, setScreen] = useState(() => initialDevLaunch.devMode ? 'playing' : 'title');
   const [options, setOptions] = useState({ touchControls: false, muted: false, musicVolume: 0.34, effectsVolume: 1 });
-  const [devMode, setDevMode] = useState(false);
+  const [devMode, setDevMode] = useState(() => initialDevLaunch.devMode);
   const osmSettings = useMemo(() => {
     if (typeof window === 'undefined') return getOsmDebugSettings('');
     return getOsmDebugSettings(window.location.search);
   }, []);
+  const [showApprovedMapPreview, setShowApprovedMapPreview] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    const params = new URLSearchParams(window.location.search);
+    return params.get('approvedMapPreview') === '1';
+  });
   const [activeBookmark, setActiveBookmark] = useState(null);
 
   useEffect(() => {
@@ -64,6 +79,54 @@ export default function Game() {
   useEffect(() => {
     audioRef.current?.setOptions(options);
   }, [options]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+
+    const params = new URLSearchParams(window.location.search);
+    const isDebugAllowed =
+      params.get('debugApi') === '1' ||
+      params.get('osmDebug') === '1' ||
+      params.get('showStaticColliders') === '1';
+
+    if (isDebugAllowed) {
+      window.__smoresTestApi = {
+        setShowApprovedMapPreview,
+        showApprovedMapPreview,
+        teleportPlayer: (coords) => {
+          if (Array.isArray(coords) && coords.length >= 2) {
+            const x = coords[0];
+            const z = coords[2] ?? coords[1];
+            const y = coords.length === 3 ? coords[1] : null;
+
+            const player = playerRef.current;
+            player.position.x = x;
+            player.position.z = z;
+            if (y !== null) {
+              player.position.y = y;
+            } else {
+              player.position.y = getTerrainHeight(x, z) + player.radius;
+            }
+            player.velocity.set(0, 0, 0);
+          }
+        },
+        getPlayerPosition: () => {
+          const player = playerRef.current;
+          return { x: player.position.x, y: player.position.y, z: player.position.z };
+        },
+        getDebugState: () => ({
+          showApprovedMapPreview,
+          devMode
+        })
+      };
+    } else {
+      delete window.__smoresTestApi;
+    }
+
+    return () => {
+      delete window.__smoresTestApi;
+    };
+  }, [showApprovedMapPreview, devMode]);
 
   const updateOptions = (next) => setOptions((current) => ({ ...current, ...next }));
   const clearPlayerInput = () => {
@@ -106,6 +169,8 @@ export default function Game() {
                 devMode={devMode}
                 onExitDevMode={exitDevMode}
                 osmSettings={osmSettings}
+                showApprovedMapPreview={showApprovedMapPreview}
+                initialBookmarkIndex={initialDevLaunch.bookmarkIndex}
               />
             </Canvas>
           </div>
@@ -187,70 +252,10 @@ export default function Game() {
   );
 }
 
-function GameScene({ playerRef, itemsRef, spatialHashRef, inputRef, audioRef, version, setVersion, setHud, devMode, onExitDevMode, osmSettings }) {
+function GameScene({ playerRef, itemsRef, spatialHashRef, inputRef, audioRef, version, setVersion, setHud, devMode, onExitDevMode, osmSettings, showApprovedMapPreview, initialBookmarkIndex }) {
   const hudTimerRef = useRef(0);
   const routeProgressRef = useRef(createRouteProgressState(YELLOW_FOOTPRINT_ROUTE));
   const [routeVersion, setRouteVersion] = useState(0);
-
-  const [showApprovedMapPreview, setShowApprovedMapPreview] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    const params = new URLSearchParams(window.location.search);
-    return params.get('approvedMapPreview') === '1';
-  });
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      const isDebugAllowed =
-        params.get('debugApi') === '1' ||
-        params.get('osmDebug') === '1' ||
-        params.get('showStaticColliders') === '1';
-
-      if (isDebugAllowed) {
-        window.__smoresTestApi = {
-          setShowApprovedMapPreview,
-          showApprovedMapPreview,
-          teleportPlayer: (coords) => {
-            if (Array.isArray(coords) && coords.length >= 2) {
-              const x = coords[0];
-              const z = coords[2] ?? coords[1];
-              const y = coords.length === 3 ? coords[1] : null;
-
-              const player = playerRef.current;
-              player.position.x = x;
-              player.position.z = z;
-              if (y !== null) {
-                player.position.y = y;
-              } else {
-                player.position.y = getTerrainHeight(x, z) + player.radius;
-              }
-              player.velocity.set(0, 0, 0); // Reset velocity to stop sliding
-            }
-          },
-          getPlayerPosition: () => {
-            const player = playerRef.current;
-            return { x: player.position.x, y: player.position.y, z: player.position.z };
-          },
-          getDebugState: () => {
-            return {
-              showApprovedMapPreview,
-              devMode
-            };
-          }
-        };
-      } else {
-        window.__smoresTestApi = {
-          setShowApprovedMapPreview,
-          showApprovedMapPreview
-        };
-      }
-    }
-    return () => {
-      if (typeof window !== 'undefined') {
-        delete window.__smoresTestApi;
-      }
-    };
-  }, [showApprovedMapPreview, devMode, playerRef]);
 
   useFrame((state, dt) => {
     const player = playerRef.current;
@@ -305,7 +310,7 @@ function GameScene({ playerRef, itemsRef, spatialHashRef, inputRef, audioRef, ve
       <Katamari playerRef={playerRef} itemsRef={itemsRef} version={version} />
       <Smudge playerRef={playerRef} />
       <CameraRig playerRef={playerRef} enabled={!devMode} />
-      <FreeFlyCamera enabled={devMode} onExit={onExitDevMode} />
+      <FreeFlyCamera enabled={devMode} onExit={onExitDevMode} initialBookmarkIndex={initialBookmarkIndex} />
     </>
   );
 }
