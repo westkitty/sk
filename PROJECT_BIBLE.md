@@ -422,3 +422,27 @@ Append-only project ledger. Do not rewrite prior entries.
 - **Caveats**: The Smudge townhouse starting collider is omitted/deferred to avoid trapping the player in their cozy spawning bed mattress at level start, while a safe solid bounding box collider was added for the closed mirrored twin duplex at 6010 Stoneridge Road.
 - **Verification checks**: Checked for OpenAI Artifactory leak (none found), verified `copyPublicDir` remains `false` in `vite.config.js`, and `git diff --check` passes cleanly with no trailing whitespace.
 - **Git status**: Verified that protected local directories `incoming_assets/` and `smudge_model/` remained untracked and unstaged, and Vite's copyPublicDir remains false.
+
+## 2026-05-30 - Phase 1 Collision Polish & Downtown Playability Improvements
+
+- **Branch name**: `fix/static-wall-colliders-phase-1`
+- **Summary of follow-up improvements**:
+  - **Strengthened Regression Coverage**: Added 3 new unit and integration tests inside `gameplayFeel.test.js` asserting:
+    1. Permanent blockers (`blocksUntilRadius: Infinity`) are never bypassed.
+    2. `stepKinematicPlayer` proposed movement is properly clamped and velocity zeroed when running into E&N Train Station bounds.
+    3. `stepKinematicPlayer` preserves Y/elevation behavior exactly when colliding with the mirrored duplex on Stoneridge Road.
+  - **Extended E2E/EAE Test API**: Hardened `__smoresTestApi` inside `Game.jsx` under active debug params (`debugApi=1`, `osmDebug=1`, `showStaticColliders=1`) exposing minimal E2E automation helpers `teleportPlayer(coords)` (with terrain snapping) and `getPlayerPosition()` that safely clean up on unmount.
+  - **Visual QA & Storefront Colliders**: Enlarged the `community_centre_core` footprint boundary to the visual building dimensions (`50`x`44`) and registered 5 downtown storefront colliders in `mapLayout.js` (`downtown_shops_north_west`, `downtown_shops_north_east`, `downtown_shops_south_west`, `downtown_shops_south_east`, and `downtown_shops_canada_east`) while keeping active roads and Farmers' Market lane widths completely clear.
+  - **sidewalk Collectible Clutter Props**: Populated a deterministic set of sidewalk props (trash bins, benches, bicycles, coffee cups, takeout containers, and traffic cones) beautifully snapped to the sidewalks and shopfronts of Station Street and Canada Avenue inside `itemGenerator.js` using the existing instanced item catalog without introducing any heavy assets.
+  - **Pulsing Route Markers**: Snapped `RouteMarkers.jsx` closer to the road surface (`Y: 0.012`) to prevent "floating footprint" effects, faded the completed markers further, and introduced a smooth R3F clock-driven pulsing micro-animation to the active marker to dramatically enhance player guidance.
+- **Files changed**:
+  - `smudge-rolls-duncan/src/game/Game.jsx`
+  - `smudge-rolls-duncan/src/game/physics/gameplayFeel.test.js`
+  - `smudge-rolls-duncan/src/game/world/RouteMarkers.jsx`
+  - `smudge-rolls-duncan/src/game/world/mapLayout.js`
+  - `smudge-rolls-duncan/src/game/world/items/itemGenerator.js`
+- **Files created**:
+  - `docs/qa/static-colliders-visual-qa.md`
+- **Tests run and exact pass/fail result**: All 44/44 unit tests passed under Node in 452ms.
+- **Build result**: Successful (`npm run build` compiled cleanly in 4.89s) including the copy public assets script.
+- **Git status**: Verified that protected local directories `incoming_assets/` and `smudge_model/` remained untracked and unstaged, and Vite's copyPublicDir remains false.
