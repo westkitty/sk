@@ -1,12 +1,14 @@
+import React, { useRef } from 'react';
 import * as THREE from 'three';
+import { useFrame } from '@react-three/fiber';
 import { getMarkerHeading } from './routeLayout.js';
 
-const activeMat = new THREE.MeshStandardMaterial({ color: '#ffd84a', emissive: '#ffd84a', emissiveIntensity: 1.1, roughness: 0.45 });
-const completedMat = new THREE.MeshStandardMaterial({ color: '#9a7c2a', emissive: '#3a2e08', emissiveIntensity: 0.22, roughness: 0.8, transparent: true, opacity: 0.48 });
-const futureMat = new THREE.MeshStandardMaterial({ color: '#f4c84a', emissive: '#5f4909', emissiveIntensity: 0.35, roughness: 0.65, transparent: true, opacity: 0.72 });
-const recoveryMat = new THREE.MeshStandardMaterial({ color: '#fff5a8', emissive: '#fff0a0', emissiveIntensity: 1.75, roughness: 0.28 });
-const bonusMat = new THREE.MeshStandardMaterial({ color: '#f59e0b', emissive: '#f59e0b', emissiveIntensity: 0.85, roughness: 0.5, transparent: true, opacity: 0.82 });
-const shadowMat = new THREE.MeshStandardMaterial({ color: '#5a4210', roughness: 0.9, transparent: true, opacity: 0.32 });
+const activeMat = new THREE.MeshStandardMaterial({ color: '#ffd84a', emissive: '#ffd84a', emissiveIntensity: 1.25, roughness: 0.35 });
+const completedMat = new THREE.MeshStandardMaterial({ color: '#5c4b22', emissive: '#000000', emissiveIntensity: 0, roughness: 0.9, transparent: true, opacity: 0.18 });
+const futureMat = new THREE.MeshStandardMaterial({ color: '#f4c84a', emissive: '#5f4909', emissiveIntensity: 0.35, roughness: 0.65, transparent: true, opacity: 0.64 });
+const recoveryMat = new THREE.MeshStandardMaterial({ color: '#fff5a8', emissive: '#fff0a0', emissiveIntensity: 1.95, roughness: 0.22 });
+const bonusMat = new THREE.MeshStandardMaterial({ color: '#f59e0b', emissive: '#f59e0b', emissiveIntensity: 0.95, roughness: 0.45, transparent: true, opacity: 0.85 });
+const shadowMat = new THREE.MeshStandardMaterial({ color: '#3a2705', roughness: 0.95, transparent: true, opacity: 0.28 });
 
 export default function RouteMarkers({ route, progressState, version }) {
   const state = progressState.current;
@@ -18,7 +20,7 @@ export default function RouteMarkers({ route, progressState, version }) {
           marker={marker}
           heading={getMarkerHeading(route, index)}
           status={getMarkerStatus(state, marker, index)}
-          scale={index === state.activeMarkerIndex ? 1.14 : 1}
+          scale={index === state.activeMarkerIndex ? 1.15 : 1}
         />
       ))}
       {route.shortcutBranches?.map((branch) => (
@@ -47,12 +49,22 @@ function ShortcutBranch({ branch, route, state }) {
 
 function FootprintMarker({ marker, heading, status, scale }) {
   const mat = materialForStatus(status);
+  const groupRef = useRef();
+
+  useFrame(({ clock }) => {
+    if (status === 'active' && groupRef.current) {
+      const time = clock.getElapsedTime();
+      const pulse = 1.0 + Math.sin(time * 5.5) * 0.06;
+      groupRef.current.scale.set(scale * pulse, scale * pulse, scale * pulse);
+    }
+  });
+
   return (
-    <group position={marker.position} rotation={[0, heading, 0]} scale={scale}>
-      <mesh receiveShadow position={[0, 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]} material={shadowMat}>
+    <group ref={groupRef} position={marker.position} rotation={[0, heading, 0]} scale={scale}>
+      <mesh receiveShadow position={[0, 0.005, 0]} rotation={[-Math.PI / 2, 0, 0]} material={shadowMat}>
         <circleGeometry args={[1.08, 16]} />
       </mesh>
-      <group position={[0, 0.035, 0]}>
+      <group position={[0, 0.012, 0]}>
         <mesh position={[-0.34, 0, -0.18]} rotation={[-Math.PI / 2, 0, 0]} material={mat}>
           <circleGeometry args={[0.24, 12]} />
         </mesh>
