@@ -11,7 +11,7 @@ import MovingTraffic from './world/MovingTraffic.jsx';
 import RouteMarkers from './world/RouteMarkers.jsx';
 import CollectibleInstances from './world/items/CollectibleInstances.jsx';
 import { generateCollectibles } from './world/items/itemGenerator.js';
-import { resolveZoneName, WORLD_BOUNDS } from './world/mapLayout.js';
+import { resolveZoneName, WORLD_BOUNDS, getTerrainHeight } from './world/mapLayout.js';
 import { YELLOW_FOOTPRINT_ROUTE } from './world/routeLayout.js';
 import { createRouteProgressState, updateRouteProgress } from './world/routeProgress.js';
 import { SpatialHash } from './physics/spatialHash.js';
@@ -200,17 +200,57 @@ function GameScene({ playerRef, itemsRef, spatialHashRef, inputRef, audioRef, ve
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      window.__smoresTestApi = {
-        setShowApprovedMapPreview,
-        showApprovedMapPreview
-      };
+      const params = new URLSearchParams(window.location.search);
+      const isDebugAllowed =
+        params.get('debugApi') === '1' ||
+        params.get('osmDebug') === '1' ||
+        params.get('showStaticColliders') === '1';
+
+      if (isDebugAllowed) {
+        window.__smoresTestApi = {
+          setShowApprovedMapPreview,
+          showApprovedMapPreview,
+          teleportPlayer: (coords) => {
+            if (Array.isArray(coords) && coords.length >= 2) {
+              const x = coords[0];
+              const z = coords[2] ?? coords[1];
+              const y = coords.length === 3 ? coords[1] : null;
+
+              const player = playerRef.current;
+              player.position.x = x;
+              player.position.z = z;
+              if (y !== null) {
+                player.position.y = y;
+              } else {
+                player.position.y = getTerrainHeight(x, z) + player.radius;
+              }
+              player.velocity.set(0, 0, 0); // Reset velocity to stop sliding
+            }
+          },
+          getPlayerPosition: () => {
+            const player = playerRef.current;
+            return { x: player.position.x, y: player.position.y, z: player.position.z };
+          },
+          getDebugState: () => {
+            return {
+              showApprovedMapPreview,
+              devMode
+            };
+          }
+        };
+      } else {
+        window.__smoresTestApi = {
+          setShowApprovedMapPreview,
+          showApprovedMapPreview
+        };
+      }
     }
     return () => {
       if (typeof window !== 'undefined') {
         delete window.__smoresTestApi;
       }
     };
-  }, [showApprovedMapPreview]);
+  }, [showApprovedMapPreview, devMode, playerRef]);
 
   useFrame((state, dt) => {
     const player = playerRef.current;
