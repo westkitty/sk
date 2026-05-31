@@ -4,6 +4,7 @@ import { PHYSICS } from '../constants.js';
 import { collectDynamicItem } from './collectionSystem.js';
 import * as THREE from 'three';
 import { createPlayerState, stepKinematicPlayer, resolveStaticCollisions } from './kinematicPhysics.js';
+import { getTerrainHeight } from '../world/mapLayout.js';
 
 test('createPlayerState initializes state correctly', () => {
   const state = createPlayerState();
@@ -235,4 +236,67 @@ test('resolveStaticCollisions exact boundary case remains stable', () => {
   // Assert resolved position has no NaN and velocity remains unchanged since moving away/stable
   assert.ok(!isNaN(resolvedPosition.x));
   assert.equal(resolvedVelocity.x, -1);
+});
+
+test('resolveStaticCollisions treats blocksUntilRadius: Infinity as permanent blocker', () => {
+  const currentPos = new THREE.Vector3(5, 0, 15);
+  const proposedPos = new THREE.Vector3(15, 0, 15); // Enters collider
+  const velocity = new THREE.Vector3(10, 0, 0);
+  const radius = 1000; // Extremely large player radius
+  const collider = {
+    id: "permanent_wall",
+    min: [10, 0, 10],
+    max: [20, 8, 20],
+    blocksUntilRadius: Infinity
+  };
+
+  const { resolvedPosition, resolvedVelocity } = resolveStaticCollisions(
+    currentPos,
+    proposedPos,
+    velocity,
+    radius,
+    [collider]
+  );
+
+  // Expanded minX is 10 - 1000 = -990.
+  // Proposed X is 15. Since it's inside, it should be pushed out to expMinX (-990)
+  assert.equal(resolvedPosition.x, -990);
+  assert.equal(resolvedVelocity.x, 0);
+});
+
+test('stepKinematicPlayer integration clamps movement into a collider', () => {
+  const state = createPlayerState();
+  // Place player near E&N Train Station boundary
+  // Expanded min X: -47.0 - 0.28 = -47.28
+  state.position.set(-47.35, 0.95, -57.0);
+  state.velocity.set(10, 0, 0); // Moving towards the wall
+  const input = { x: 1, z: 0 };
+  const dt = 0.016;
+
+  stepKinematicPlayer(state, input, dt);
+
+  // Player should be blocked at or outside the expanded min X boundary (-47.28)
+  assert.ok(state.position.x <= -47.28 + 1e-5);
+  // Velocity in X should be zeroed or negative due to collision resolution
+  assert.ok(state.velocity.x <= 0);
+});
+
+test('stepKinematicPlayer preserves Y/terrain height behavior while resolving static collisions', () => {
+  const state = createPlayerState();
+  // Place player near mirrored twin duplex boundary (where terrain height is active)
+  // Duplex is at X: [-121.5, -107.5], Z: [52, 68]
+  // Expanded max X for player (radius = 0.28) is -107.5 + 0.28 = -107.22.
+  state.position.set(-107.2, 0.95, 60.0);
+  state.velocity.set(-10, 0, 0); // Moving towards the wall
+  const inputLeft = { x: -1, z: 0 };
+  const dt = 0.016;
+
+  stepKinematicPlayer(state, inputLeft, dt);
+
+  // Player should be blocked at or outside the expanded max X boundary (-107.22)
+  assert.ok(state.position.x >= -107.22 - 1e-5);
+
+  // Check that Y height matches the terrain height + radius
+  const expectedY = getTerrainHeight(state.position.x, state.position.z) + state.radius;
+  assert.ok(Math.abs(state.position.y - expectedY) < 1e-5);
 });
